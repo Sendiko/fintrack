@@ -221,9 +221,9 @@ class FormTransactionViewModel(
     private fun changeCategory(category: Category, moveToFirst: Boolean) {
         _state.update { currentState ->
             val updatedCategories = if (moveToFirst) {
-                val selectedItem = currentState.categories.find { it.category.id == category.id }
+                val selectedItem = currentState.categories.find { it.id == category.id }
                 if (selectedItem != null) {
-                    listOf(selectedItem) + currentState.categories.filterNot { it.category.id == category.id }
+                    listOf(selectedItem) + currentState.categories.filterNot { it.id == category.id }
                 } else {
                     currentState.categories
                 }

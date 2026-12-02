@@ -2,6 +2,7 @@ package id.my.sendiko.fintrack.dashboard.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.my.sendiko.fintrack.category.core.domain.model.Category
 import id.my.sendiko.fintrack.category.core.domain.model.TopCategory
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
@@ -69,7 +70,7 @@ class DashboardViewModel(
             val topCategory = result
                 .map { category ->
                     val totalAmount = category.transactions.sumOf { it.amount.toDouble() }
-                    category.category to totalAmount
+                    category to totalAmount
                 }
                 .sortedByDescending { it.second }
                 .take(2)
@@ -81,7 +82,12 @@ class DashboardViewModel(
                 }
             _state.update { state ->
                 state.copy(
-                    categories = result.map { it.category },
+                    categories = result.map { Category(
+                        id = it.id,
+                        name = it.name,
+                        icon = it.icon,
+                        color = it.color
+                    ) },
                     topCategory = topCategory
                 )
             }

@@ -232,12 +232,12 @@ fun ListCategoryScreen(
                             onEdit = {
                                 onEvent(
                                     ListCategoryEvent.OnShowModalBottomSheet(
-                                        category.category.id,
-                                        category.category.name
+                                        category.id,
+                                        category.name
                                     )
                                 )
                             },
-                            onDelete = { onEvent(ListCategoryEvent.OnShowDeleteDialog(category.category.id)) }
+                            onDelete = { onEvent(ListCategoryEvent.OnShowDeleteDialog(category.id)) }
                         )
                     }
                 }

@@ -213,7 +213,8 @@ fun DashboardScreen(
                         items(state.transactions.take(10)) { transaction ->
                             TransactionCard(
                                 modifier = Modifier,
-                                transaction = transaction
+                                transaction = transaction,
+                                onClick = { onNavigate(FormTransactionDestination(it.type.name, it.id)) }
                             )
                         }
                     }

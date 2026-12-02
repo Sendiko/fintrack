@@ -182,9 +182,10 @@ fun FormTransactionScreen(
     if (state.showCategoriesBottomSheet) {
         val allCategories = state.categories.map {
             Category(
-                id = it.category.id,
-                name = it.category.name,
-                icon = it.category.icon,
+                id = it.id,
+                name = it.name,
+                icon = it.icon,
+                color = it.color
             )
         }
         ModalBottomSheet(
@@ -509,9 +510,10 @@ fun FormTransactionScreen(
                         CategorySelector(
                             categories = state.categories.map {
                                 Category(
-                                    id = it.category.id,
-                                    name = it.category.name,
-                                    icon = it.category.icon,
+                                    id = it.id,
+                                    name = it.name,
+                                    icon = it.icon,
+                                    color = it.color
                                 )
                             },
                             selectedCategory = state.selectedCategory,

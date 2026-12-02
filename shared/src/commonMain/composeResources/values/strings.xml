@@ -150,6 +150,7 @@
     <!--  Strings for List Transaction  -->
     <string name="list_transaction_title">Transaksi Anda</string>
     <string name="all_label">SEMUA</string>
+    <string name="search_transaction_hint">Cari transaksi...</string>
 
     <!--  Strings for List Categories  -->
     <string name="list_category_title">Kategori Anda</string>

@@ -56,7 +56,8 @@ import kotlin.time.Instant
 @Composable
 fun TransactionCard(
     modifier: Modifier = Modifier,
-    transaction: TransactionWithCategoryAndWallet
+    transaction: TransactionWithCategoryAndWallet,
+    onClick: (Transaction) -> Unit,
 ) {
     val surfaceColor = when (transaction.transaction.type) {
         INCOME -> greenApproved.copy(alpha = 0.2f)
@@ -76,6 +77,20 @@ fun TransactionCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
+        onClick = {
+            onClick(
+                Transaction(
+                    id = transaction.transaction.id,
+                    name = transaction.transaction.name,
+                    amount = transaction.transaction.amount,
+                    type = transaction.transaction.type,
+                    categoryId = transaction.transaction.categoryId,
+                    userId = transaction.transaction.userId,
+                    walletId = transaction.transaction.walletId,
+                    createdAt = transaction.transaction.createdAt
+                )
+            )
+        },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White,
@@ -92,7 +107,7 @@ fun TransactionCard(
                 modifier = Modifier
                     .size(52.dp)
                     .background(
-                        color = surfaceColor,
+                        color = transaction.category.color.copy(alpha = 0.2f),
                         shape = RoundedCornerShape(14.dp),
                     ),
                 contentAlignment = Alignment.Center,
@@ -100,7 +115,7 @@ fun TransactionCard(
                 CategoryIcon(
                     iconKey = transaction.category.icon,
                     contentDescription = transaction.category.name,
-                    tint = iconColor,
+                    tint = transaction.category.color,
                     modifier = Modifier.size(24.dp),
                 )
             }
@@ -238,6 +253,7 @@ fun TransactionCardPreview() {
                 .padding(16.dp),
         ) {
             TransactionCard(
+                onClick = { },
                 transaction = TransactionWithCategoryAndWallet(
                     transaction = Transaction(
                         id = "1",
@@ -252,7 +268,8 @@ fun TransactionCardPreview() {
                     category = Category(
                         id = "TODO()",
                         name = "Food and Drink",
-                        icon = "restaurant"
+                        icon = "restaurant",
+                        color = Color.White
                     ),
                     wallet = Wallet(
                         id = "TODO()",

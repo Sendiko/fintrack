@@ -58,7 +58,7 @@ fun CategoryCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
-                    text = category.category.name,
+                    text = category.name,
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(

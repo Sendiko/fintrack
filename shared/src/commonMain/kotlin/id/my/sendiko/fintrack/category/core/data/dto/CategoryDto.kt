@@ -1,6 +1,7 @@
 package id.my.sendiko.fintrack.category.core.data.dto
 
 import id.my.sendiko.fintrack.category.core.domain.model.Category
+import id.my.sendiko.fintrack.core.presentation.toComposeColor
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -22,12 +23,16 @@ data class CategoryDto(
 	@SerialName("icon")
 	val icon: String,
 
+	@SerialName("color")
+	val color: String,
+
 	@SerialName("updatedAt")
 	val updatedAt: String
 ) {
 	fun toDomain() = Category(
         id = id,
         name = name,
-		icon = icon
+		icon = icon,
+		color = color.toComposeColor()
     )
 }
