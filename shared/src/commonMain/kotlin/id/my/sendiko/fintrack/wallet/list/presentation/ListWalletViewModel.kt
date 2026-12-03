@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
-import id.my.sendiko.fintrack.wallet.core.data.WalletRepositoryImpl
+import id.my.sendiko.fintrack.wallet.core.domain.WalletRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -14,19 +14,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ListWalletViewModel(
-    private val repository: WalletRepositoryImpl
+    private val repository: WalletRepository
 ) : ViewModel() {
 
     private val _token = repository.getToken()
     private val _userId = repository.getUserId()
+    private val _wallets = repository.observeWallets()
     private val _state = MutableStateFlow(ListWalletState())
-    val state = combine(_token, _userId, _state) { token, userId, state ->
-        state.copy(token = token, userId = userId)
+    val state = combine(_token, _userId, _wallets, _state) { token, userId, wallets, state ->
+        state.copy(token = token, userId = userId, wallets = wallets)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListWalletState())
 
     fun onEvent(event: ListWalletEvent) {
         when (event) {
-            ListWalletEvent.OnLoadData -> loadData()
+            ListWalletEvent.OnLoadData -> syncData(force = false)
+            ListWalletEvent.OnRefresh -> syncData(force = true)
             is ListWalletEvent.OnBalanceViewChanged -> changeBalanceView(event.isVisible)
             is ListWalletEvent.OnShowDeleteDialog -> showDeleteDialog(event.walletId)
             ListWalletEvent.OnDismissDeleteDialog -> dismissDeleteDialog()
@@ -50,17 +52,12 @@ class ListWalletViewModel(
         _state.update { it.copy(balanceVisible = visible) }
     }
 
-    private fun loadData() {
-        _state.update { it.copy(isLoading = true) }
+    private fun syncData(force: Boolean) {
         viewModelScope.launch {
-            repository.getWallets()
-                .onSuccess { result ->
-                    _state.update {
-                        it.copy(
-                            wallets = result,
-                        )
-                    }
-                }
+            if (force || state.value.wallets.isEmpty()) {
+                setLoading(true)
+            }
+            repository.syncWallets(force = force)
                 .onError { error ->
                     _state.update {
                         it.copy(message = error.asUiText().asString())
@@ -81,7 +78,7 @@ class ListWalletViewModel(
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }
                 }
-            loadData()
+            setLoading(false)
         }
     }
 

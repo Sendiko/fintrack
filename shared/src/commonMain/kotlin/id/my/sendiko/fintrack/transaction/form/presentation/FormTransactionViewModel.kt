@@ -41,9 +41,32 @@ class FormTransactionViewModel(
 ) : ViewModel() {
 
     private val _userId = repository.getUserId()
+    private val _wallets = walletRepository.observeWallets()
+    private val _categories = categoryRepository.observeCategories()
+    private val _prioritizedCategoryId = MutableStateFlow<String?>(null)
     private val _state = MutableStateFlow(FormTransactionState())
-    val state = combine(_state, _userId) { state, userId ->
-        state.copy(userId = userId)
+    val state = combine(
+        _state,
+        _userId,
+        _wallets,
+        _categories,
+        _prioritizedCategoryId,
+    ) { state, userId, wallets, categories, prioritizedId ->
+        val orderedCategories = if (prioritizedId != null) {
+            val selected = categories.find { it.id == prioritizedId }
+            if (selected != null) {
+                listOf(selected) + categories.filterNot { it.id == prioritizedId }
+            } else {
+                categories
+            }
+        } else {
+            categories
+        }
+        state.copy(
+            userId = userId,
+            wallets = wallets,
+            categories = orderedCategories,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FormTransactionState())
 
     fun onEvent(event: FormTransactionEvent) {
@@ -97,7 +120,7 @@ class FormTransactionViewModel(
             dismissDialog()
             repository.deleteTransaction(state.value.transactionId)
                 .onSuccess { result ->
-                    _state.update { it.copy(message = result) }
+                    _state.update { it.copy(message = result, isSuccess = true) }
                 }
                 .onError { error ->
                     _state.update { it.copy(isError = true, message = error.asUiText().asString()) }
@@ -159,29 +182,30 @@ class FormTransactionViewModel(
 
     private fun loadData() {
         viewModelScope.launch {
-            setLoading(true)
-            walletRepository.getWallets()
-                .onSuccess { result ->
-                    _state.update { it.copy(wallets = result) }
-                }
+            val needsInitialSync = state.value.wallets.isEmpty() || state.value.categories.isEmpty()
+            if (needsInitialSync) {
+                setLoading(true)
+            }
+            walletRepository.syncWallets(force = false)
                 .onError { error ->
-                    _state.update {
-                        it.copy(
-                            isError = true,
-                            message = error.asUiText().asString()
-                        )
+                    if (state.value.wallets.isEmpty()) {
+                        _state.update {
+                            it.copy(
+                                isError = true,
+                                message = error.asUiText().asString()
+                            )
+                        }
                     }
                 }
-            categoryRepository.getCategories()
-                .onSuccess { result ->
-                    _state.update { it.copy(categories = result) }
-                }
+            categoryRepository.syncCategories(force = false)
                 .onError { error ->
-                    _state.update {
-                        it.copy(
-                            isError = true,
-                            message = error.asUiText().asString()
-                        )
+                    if (state.value.categories.isEmpty()) {
+                        _state.update {
+                            it.copy(
+                                isError = true,
+                                message = error.asUiText().asString()
+                            )
+                        }
                     }
                 }
             if (state.value.transactionId.isNotBlank()) {
@@ -219,20 +243,12 @@ class FormTransactionViewModel(
     }
 
     private fun changeCategory(category: Category, moveToFirst: Boolean) {
+        if (moveToFirst) {
+            _prioritizedCategoryId.value = category.id
+        }
         _state.update { currentState ->
-            val updatedCategories = if (moveToFirst) {
-                val selectedItem = currentState.categories.find { it.id == category.id }
-                if (selectedItem != null) {
-                    listOf(selectedItem) + currentState.categories.filterNot { it.id == category.id }
-                } else {
-                    currentState.categories
-                }
-            } else {
-                currentState.categories
-            }
             currentState.copy(
                 selectedCategory = category,
-                categories = updatedCategories,
                 showCategoriesBottomSheet = false,
             )
         }

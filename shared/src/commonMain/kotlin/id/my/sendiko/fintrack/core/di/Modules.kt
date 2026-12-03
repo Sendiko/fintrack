@@ -29,6 +29,7 @@ import id.my.sendiko.fintrack.core.database.getRoomDatabase
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.preferences.PreferencesRepositoryImpl
+import id.my.sendiko.fintrack.core.sync.SyncManager
 import id.my.sendiko.fintrack.dashboard.data.DashboardRepositoryImpl
 import id.my.sendiko.fintrack.dashboard.domain.DashboardRepository
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
@@ -63,9 +64,11 @@ val sharedModule = module {
     single { get<FinTrackDatabase>().categoryDao() }
     single { get<FinTrackDatabase>().transactionDao() }
     single { get<FinTrackDatabase>().budgetDao() }
+    single { get<FinTrackDatabase>().pendingSyncDao() }
     single { HttpClientFactory.create(get(), get()) }
     single<ReceiptParser> { ReceiptParserImpl() }
     singleOf(::PreferencesRepositoryImpl).bind<PreferenceRepository>()
+    singleOf(::SyncManager)
     singleOf(::SplashRepositoryImpl).bind<SplashRepository>()
     singleOf(::AuthRemoteDataSourceImpl).bind<AuthRemoteDataSource>()
     singleOf(::RegisterRepositoryImpl).bind<RegisterRepository>()

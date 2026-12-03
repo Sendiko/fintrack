@@ -22,3 +22,9 @@ sealed interface DataError : Error {
         UNKNOWN
     }
 }
+
+fun DataError.Remote.isOfflineOrTransient(): Boolean {
+    return this == DataError.Remote.NoInternet ||
+        this == DataError.Remote.RequestTimeout ||
+        this == DataError.Remote.Unknown
+}

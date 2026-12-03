@@ -3,7 +3,6 @@ package id.my.sendiko.fintrack.category.list.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
-import id.my.sendiko.fintrack.category.core.domain.model.CategoryWithTransactions
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -19,7 +18,7 @@ class ListCategoryViewModel(
 ) : ViewModel() {
 
     private val _userId = repository.getUserId()
-    private val _allCategories = MutableStateFlow<List<CategoryWithTransactions>>(emptyList())
+    private val _allCategories = repository.observeCategories()
     private val _searchQuery = MutableStateFlow("")
     private val _state = MutableStateFlow(ListCategoryState())
     val state = combine(_state, _userId, _allCategories, _searchQuery) { state, userId, allCategories, query ->
@@ -37,7 +36,8 @@ class ListCategoryViewModel(
 
     fun onEvent(event: ListCategoryEvent) {
         when (event) {
-            ListCategoryEvent.OnLoadData -> loadData()
+            ListCategoryEvent.OnLoadData -> syncData(force = false)
+            ListCategoryEvent.OnRefresh -> syncData(force = true)
             is ListCategoryEvent.OnNameChanged -> changeName(event.name)
             is ListCategoryEvent.OnSearchQueryChanged -> searchCategories(event.query)
             ListCategoryEvent.OnDismissDeleteDialog -> dismissDeleteDialog()
@@ -63,7 +63,6 @@ class ListCategoryViewModel(
             repository.deleteCategory(state.value.categoryId)
                 .onSuccess { result ->
                     _state.update { it.copy(message = result) }
-                    loadData()
                 }
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }
@@ -81,13 +80,12 @@ class ListCategoryViewModel(
         _state.update { it.copy(isLoading = loading) }
     }
 
-    private fun loadData() {
+    private fun syncData(force: Boolean) {
         viewModelScope.launch {
-            setLoading(true)
-            repository.getCategories()
-                .onSuccess { result ->
-                    _allCategories.value = result
-                }
+            if (force || state.value.categories.isEmpty()) {
+                setLoading(true)
+            }
+            repository.syncCategories(force = force)
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }
                 }
@@ -103,12 +101,10 @@ class ListCategoryViewModel(
                 name = state.value.categoryName,
                 userId = state.value.userId
             )
-                .onSuccess {
-                    loadData()
-                }
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }
                 }
+            setLoading(false)
             dismissModalBottomSheet()
         }
     }

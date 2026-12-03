@@ -5,9 +5,10 @@ import androidx.lifecycle.viewModelScope
 import id.my.sendiko.fintrack.budget.core.domain.BudgetRepository
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
-import id.my.sendiko.fintrack.core.network.utils.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -15,18 +16,25 @@ class ListBudgetViewModel(
     private val budgetRepository: BudgetRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ListBudgetState())
-    val state = _state.asStateFlow()
+    private val _budgets = budgetRepository.observeBudgets()
+    private val _state = MutableStateFlow(ListBudgetState(isLoading = false))
+    val state = combine(_state, _budgets) { state, budgets ->
+        state.copy(budgets = budgets)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListBudgetState(isLoading = false))
 
     init {
-        fetchBudgets()
+        syncBudgets(force = false)
     }
 
-    private fun fetchBudgets() = viewModelScope.launch {
-        budgetRepository.getBudgets()
-            .onSuccess { result ->
-                _state.update { it.copy(budgets = result) }
-            }
+    fun onRefresh() {
+        syncBudgets(force = true)
+    }
+
+    private fun syncBudgets(force: Boolean) = viewModelScope.launch {
+        if (force || state.value.budgets.isEmpty()) {
+            _state.update { it.copy(isLoading = true) }
+        }
+        budgetRepository.syncBudgets(force = force)
             .onError { error ->
                 _state.update { it.copy(message = error.asUiText()) }
             }

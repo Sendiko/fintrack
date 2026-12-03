@@ -46,7 +46,7 @@ fun DetailBudgetScreen(
 
     LaunchedEffect(budgetId) {
         if (budgetId.isNotBlank())
-            onEvent(DetailBudgetEvent.OnRefresh(budgetId))
+            onEvent(DetailBudgetEvent.OnLoad(budgetId))
     }
 
     NotificationBox(

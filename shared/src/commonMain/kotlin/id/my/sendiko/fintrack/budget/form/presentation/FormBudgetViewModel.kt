@@ -12,7 +12,9 @@ import id.my.sendiko.fintrack.core.presentation.UiText
 import id.my.sendiko.fintrack.wallet.core.domain.Wallet
 import id.my.sendiko.fintrack.wallet.core.domain.WalletRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -21,8 +23,11 @@ class FormBudgetViewModel(
     private val walletRepository: WalletRepository
 ) : ViewModel() {
 
+    private val _wallets = walletRepository.observeWallets()
     private val _state = MutableStateFlow(FormBudgetState())
-    val state = _state.asStateFlow()
+    val state = combine(_state, _wallets) { state, wallets ->
+        state.copy(wallets = wallets)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FormBudgetState())
 
     fun onEvent(event: FormBudgetEvent) {
         when (event) {
@@ -48,12 +53,14 @@ class FormBudgetViewModel(
     }
 
     private fun loadWallets() = viewModelScope.launch {
-        walletRepository.getWallets()
-            .onSuccess { result ->
-                _state.update { it.copy(wallets = result) }
-            }
+        if (state.value.wallets.isEmpty()) {
+            setLoading(true)
+        }
+        walletRepository.syncWallets(force = false)
             .onError { error ->
-                _state.update { it.copy(message = error.asUiText()) }
+                if (state.value.wallets.isEmpty()) {
+                    _state.update { it.copy(message = error.asUiText()) }
+                }
             }
         setLoading(false)
     }

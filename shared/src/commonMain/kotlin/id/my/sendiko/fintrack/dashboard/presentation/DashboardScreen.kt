@@ -81,7 +81,7 @@ fun DashboardScreen(
     ) {
         PullToRefreshBox(
             isRefreshing = state.isLoading,
-            onRefresh = { onEvent(DashboardEvent.OnLoadData) },
+            onRefresh = { onEvent(DashboardEvent.OnRefresh) },
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize()

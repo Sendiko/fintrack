@@ -15,19 +15,32 @@ class DetailBudgetViewModel(
     private val repository: BudgetRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DetailBudgetState())
+    private val _state = MutableStateFlow(DetailBudgetState(isLoading = false))
     val state = _state.asStateFlow()
 
-    fun fetchBudget(budgetId: String) = viewModelScope.launch {
-        _state.update { it.copy(budgetId = budgetId) }
-        repository.getBudget(budgetId)
+    fun onEvent(event: DetailBudgetEvent) {
+        when (event) {
+            is DetailBudgetEvent.OnLoad -> fetchBudget(event.budgetId, forceRefresh = false)
+            is DetailBudgetEvent.OnRefresh -> fetchBudget(event.budgetId, forceRefresh = true)
+        }
+    }
+
+    fun fetchBudget(budgetId: String, forceRefresh: Boolean = false) = viewModelScope.launch {
+        _state.update {
+            it.copy(
+                budgetId = budgetId,
+                isLoading = !forceRefresh && it.budget == null,
+                isRefreshing = forceRefresh,
+            )
+        }
+        repository.getBudget(budgetId, forceRefresh = forceRefresh)
             .onSuccess { result ->
                 _state.update { it.copy(budget = result) }
             }
             .onError { error ->
                 _state.update { it.copy(message = error.asUiText()) }
             }
-        _state.update { it.copy(isLoading = false) }
+        _state.update { it.copy(isLoading = false, isRefreshing = false) }
     }
 
 }

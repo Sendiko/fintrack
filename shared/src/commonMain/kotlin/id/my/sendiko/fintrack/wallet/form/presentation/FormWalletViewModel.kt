@@ -108,7 +108,7 @@ class FormWalletViewModel(
         viewModelScope.launch {
             val userId = state.value.userId
             val wallet = Wallet(
-                id = "",
+                id = state.value.walletId,
                 name = state.value.name,
                 purpose = state.value.purpose,
                 type = state.value.type,
