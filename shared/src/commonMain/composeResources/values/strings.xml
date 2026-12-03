@@ -151,6 +151,13 @@
     <string name="list_transaction_title">Transaksi Anda</string>
     <string name="all_label">SEMUA</string>
     <string name="search_transaction_hint">Cari transaksi...</string>
+    <string name="transaction_day_total">Total: %1$s</string>
+    <string name="all_wallets_filter">Semua Dompet</string>
+    <string name="summary_in_label">In</string>
+    <string name="summary_out_label">Out</string>
+    <string name="summary_net_label">Net</string>
+    <string name="all_time_label">All Time</string>
+    <string name="select_month_desc">Select month</string>
 
     <!--  Strings for List Categories  -->
     <string name="list_category_title">Kategori Anda</string>

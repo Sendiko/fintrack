@@ -6,6 +6,9 @@ import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.transaction.core.domain.TransactionRepository
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
+import id.my.sendiko.fintrack.transaction.list.presentation.components.TransactionMonth
+import id.my.sendiko.fintrack.transaction.list.presentation.components.toTransactionMonth
+import id.my.sendiko.fintrack.wallet.core.domain.WalletRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -14,34 +17,62 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ListTransactionViewModel(
-    val repository: TransactionRepository
+    val repository: TransactionRepository,
+    val walletRepository: WalletRepository,
 ) : ViewModel() {
 
     private val _allTransactions = repository.observeTransactions()
-    private val _selectedType = MutableStateFlow<TransactionType?>(null)
-    private val _searchQuery = MutableStateFlow("")
+    private val _wallets = walletRepository.observeWallets()
     private val _state = MutableStateFlow(ListTransactionState())
 
     val state = combine(
         _state,
         _allTransactions,
-        _selectedType,
-        _searchQuery,
-    ) { state, allTransactions, selectedType, query ->
-        val filtered = allTransactions
+        _wallets,
+    ) { state, allTransactions, wallets ->
+        val validSelectedWalletId = state.selectedWalletId?.takeIf { selectedId ->
+            wallets.isEmpty() || wallets.any { it.id == selectedId }
+        }
+        val availableMonths = buildSet {
+            add(TransactionMonth.current())
+            state.selectedMonth?.let(::add)
+            allTransactions.forEach { add(it.transaction.createdAt.date.toTransactionMonth()) }
+        }.sortedDescending()
+
+        val monthAndWalletTransactions = allTransactions.filter { item ->
+            val matchesMonth = state.selectedMonth == null ||
+                item.transaction.createdAt.date.toTransactionMonth() == state.selectedMonth
+            val matchesWallet = validSelectedWalletId == null ||
+                item.wallet.id == validSelectedWalletId
+            matchesMonth && matchesWallet
+        }
+
+        val totalIncome = monthAndWalletTransactions
+            .filter { it.transaction.type == TransactionType.INCOME }
+            .sumOf { it.transaction.amount.toDouble() }
+        val totalExpense = monthAndWalletTransactions
+            .filter { it.transaction.type == TransactionType.EXPENSE }
+            .sumOf { it.transaction.amount.toDouble() }
+        val netAmount = totalIncome - totalExpense
+
+        val filtered = monthAndWalletTransactions
             .sortedByDescending { it.transaction.createdAt }
             .filter { item ->
-                val matchesType = selectedType == null || item.transaction.type == selectedType
-                val matchesQuery = query.isBlank() ||
-                    item.transaction.name.contains(query, ignoreCase = true) ||
-                    item.category.name.contains(query, ignoreCase = true) ||
-                    item.wallet.name.contains(query, ignoreCase = true)
+                val matchesType = state.selectedType == null || item.transaction.type == state.selectedType
+                val matchesQuery = state.searchQuery.isBlank() ||
+                    item.transaction.name.contains(state.searchQuery, ignoreCase = true) ||
+                    item.category.name.contains(state.searchQuery, ignoreCase = true) ||
+                    item.wallet.name.contains(state.searchQuery, ignoreCase = true)
                 matchesType && matchesQuery
             }
         state.copy(
             transactions = filtered,
-            selectedType = selectedType,
-            searchQuery = query,
+            wallets = wallets,
+            selectedWalletId = validSelectedWalletId,
+            availableMonths = availableMonths,
+            totalIncome = totalIncome,
+            totalExpense = totalExpense,
+            netAmount = netAmount,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListTransactionState())
 
@@ -49,8 +80,18 @@ class ListTransactionViewModel(
         when (event) {
             ListTransactionEvent.LoadData -> syncData(force = false)
             ListTransactionEvent.OnRefresh -> syncData(force = true)
-            is ListTransactionEvent.OnTypeChanged -> _selectedType.value = event.type
-            is ListTransactionEvent.OnSearchQueryChanged -> _searchQuery.value = event.query
+            is ListTransactionEvent.OnTypeChanged -> {
+                _state.update { it.copy(selectedType = event.type) }
+            }
+            is ListTransactionEvent.OnWalletSelected -> {
+                _state.update { it.copy(selectedWalletId = event.walletId) }
+            }
+            is ListTransactionEvent.OnMonthSelected -> {
+                _state.update { it.copy(selectedMonth = event.month) }
+            }
+            is ListTransactionEvent.OnSearchQueryChanged -> {
+                _state.update { it.copy(searchQuery = event.query) }
+            }
         }
     }
 
@@ -63,6 +104,7 @@ class ListTransactionViewModel(
             if (force || state.value.transactions.isEmpty()) {
                 setLoading(true)
             }
+            walletRepository.syncWallets(force = force)
             repository.syncTransactions(force = force)
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString(), isError = true) }

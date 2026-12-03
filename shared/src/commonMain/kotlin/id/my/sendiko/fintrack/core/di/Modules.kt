@@ -95,7 +95,7 @@ val sharedModule = module {
     factory { FormCategoryViewModel(get()) }
     factory { FormWalletViewModel(get()) }
     factory { ListWalletViewModel(get()) }
-    factory { ListTransactionViewModel(get()) }
+    factory { ListTransactionViewModel(get(), get()) }
     factory { FormBudgetViewModel(get(), get()) }
     factory { ListBudgetViewModel(get()) }
     factory { DetailBudgetViewModel(get()) }
