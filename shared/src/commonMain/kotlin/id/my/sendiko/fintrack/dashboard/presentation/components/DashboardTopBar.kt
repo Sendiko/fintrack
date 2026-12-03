@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,7 +50,7 @@ fun DashboardTopBar(
             )
         }
         RoundedIconButton(
-            icon = Icons.Default.Notifications,
+            icon = Icons.Default.Category,
             onClick = {  },
             contentDescription = stringResource(Res.string.notifications)
         )

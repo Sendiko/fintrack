@@ -1,5 +1,6 @@
 package id.my.sendiko.fintrack.dashboard.domain
 
+import id.my.sendiko.fintrack.auth.core.domain.User
 import id.my.sendiko.fintrack.budget.core.domain.model.Summary
 import id.my.sendiko.fintrack.category.core.domain.model.CategoryWithTransactions
 import id.my.sendiko.fintrack.core.network.utils.DataError
@@ -18,7 +19,7 @@ interface DashboardRepository {
 
     suspend fun getTransactions(): Result<List<TransactionWithCategoryAndWallet>, DataError.Remote>
 
-    fun getUserId(): Flow<String>
+    fun getUser(): Flow<User>
 
     suspend fun logout()
 

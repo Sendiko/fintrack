@@ -20,10 +20,10 @@ import kotlin.time.Duration.Companion.seconds
 class DashboardViewModel(
     private val repository: DashboardRepository
 ) : ViewModel() {
-    private val _userId = repository.getUserId()
+    private val _user = repository.getUser()
     private val _state = MutableStateFlow(DashboardState())
-    val state = combine(_state, _userId) { state, userId ->
-        state.copy(userId = userId)
+    val state = combine(_state, _user) { state, user ->
+        state.copy(userId = user.userId, username = user.name)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardState())
 
     fun onEvent(event: DashboardEvent) {

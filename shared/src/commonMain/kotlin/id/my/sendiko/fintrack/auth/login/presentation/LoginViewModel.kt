@@ -68,8 +68,11 @@ class LoginViewModel(
                 username = state.value.username,
                 password = state.value.password
             ).onSuccess { result ->
-                repository.saveToken(result.token)
-                repository.saveUserId(result.data.userId)
+                repository.saveUser(
+                    userId = result.data.userId,
+                    token = result.token,
+                    username = result.data.name
+                )
                 _state.update {
                     it.copy(
                         isLoading = false,

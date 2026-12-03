@@ -12,6 +12,7 @@ data class DashboardState(
     val message: String = "",
     val logoutSuccess: Boolean = false,
     val userId: String = "",
+    val username: String = "",
     val email: String = "",
     val totalBalance: Double = 0.0,
     val topCategory: List<TopCategory> = emptyList(),

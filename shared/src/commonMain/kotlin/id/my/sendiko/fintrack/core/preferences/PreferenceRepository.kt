@@ -12,4 +12,8 @@ interface PreferenceRepository {
 
     fun getUserId(): Flow<String>
 
+    suspend fun setUsername(username: String)
+
+    fun getUsername(): Flow<String>
+
 }

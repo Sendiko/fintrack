@@ -24,12 +24,14 @@ class LoginRepositoryImpl(
         }
     }
 
-    override suspend fun saveToken(token: String) {
-        prefs.setToken(token)
-    }
-
-    override suspend fun saveUserId(userId: String) {
+    override suspend fun saveUser(
+        userId: String,
+        token: String,
+        username: String
+    ) {
         prefs.setUserId(userId)
+        prefs.setToken(token)
+        prefs.setUsername(username)
     }
 
 }

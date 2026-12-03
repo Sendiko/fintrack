@@ -94,7 +94,7 @@ fun DashboardScreen(
                     item {
                         DashboardTopBar(
                             modifier = Modifier.padding(top = 16.dp),
-                            username = "Sendiko"
+                            username = state.username
                         )
                     }
                     item {

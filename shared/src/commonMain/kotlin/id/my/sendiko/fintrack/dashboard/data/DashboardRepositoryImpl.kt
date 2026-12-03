@@ -1,5 +1,6 @@
 package id.my.sendiko.fintrack.dashboard.data
 
+import id.my.sendiko.fintrack.auth.core.domain.User
 import id.my.sendiko.fintrack.budget.core.data.datasource.BudgetRemoteDataSource
 import id.my.sendiko.fintrack.budget.core.domain.model.Summary
 import id.my.sendiko.fintrack.category.core.data.datasource.CategoryDataSource
@@ -13,6 +14,7 @@ import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionWithCateg
 import id.my.sendiko.fintrack.wallet.core.data.datasource.WalletDataSource
 import id.my.sendiko.fintrack.wallet.core.domain.Wallet
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 class DashboardRepositoryImpl(
     private val transactionDataSource: TransactionDataSource,
@@ -50,13 +52,20 @@ class DashboardRepositoryImpl(
         }
     }
 
-    override fun getUserId(): Flow<String> {
-        return prefs.getUserId()
+    override fun getUser(): Flow<User> {
+        return combine(prefs.getUserId(), prefs.getUsername()) { userId, username ->
+            User(
+                userId = userId,
+                name = username,
+                email = ""
+            )
+        }
     }
 
     override suspend fun logout() {
         prefs.setToken("")
         prefs.setUserId("")
+        prefs.setUsername("")
     }
 
 }

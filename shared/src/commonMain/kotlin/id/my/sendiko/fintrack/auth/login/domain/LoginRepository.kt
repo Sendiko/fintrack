@@ -8,8 +8,6 @@ interface LoginRepository {
 
     suspend fun login(username: String, password: String): Result<UserWithToken, DataError.Remote>
 
-    suspend fun saveToken(token: String)
-
-    suspend fun saveUserId(userId: String)
+    suspend fun saveUser(userId: String, token: String, username: String)
 
 }
