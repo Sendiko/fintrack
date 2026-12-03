@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface CategoryRepository {
 
+    fun observeCategories(): Flow<List<CategoryWithTransactions>>
+
+    suspend fun syncCategories(force: Boolean = false): Result<Unit, DataError.Remote>
+
     suspend fun getCategories(): Result<List<CategoryWithTransactions>, DataError.Remote>
 
     suspend fun getCategory(id: String): Result<CategoryWithTransactions, DataError.Remote>

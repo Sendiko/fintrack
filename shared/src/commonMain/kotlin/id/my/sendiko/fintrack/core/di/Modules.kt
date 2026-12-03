@@ -24,9 +24,12 @@ import id.my.sendiko.fintrack.category.core.data.datasource.CategoryDataSourceIm
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
 import id.my.sendiko.fintrack.category.form.presentation.FormCategoryViewModel
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
+import id.my.sendiko.fintrack.core.database.FinTrackDatabase
+import id.my.sendiko.fintrack.core.database.getRoomDatabase
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.preferences.PreferencesRepositoryImpl
+import id.my.sendiko.fintrack.core.sync.SyncManager
 import id.my.sendiko.fintrack.dashboard.data.DashboardRepositoryImpl
 import id.my.sendiko.fintrack.dashboard.domain.DashboardRepository
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
@@ -56,9 +59,16 @@ import org.koin.dsl.module
 expect val platformModule: Module
 
 val sharedModule = module {
+    single { getRoomDatabase(get()) }
+    single { get<FinTrackDatabase>().walletDao() }
+    single { get<FinTrackDatabase>().categoryDao() }
+    single { get<FinTrackDatabase>().transactionDao() }
+    single { get<FinTrackDatabase>().budgetDao() }
+    single { get<FinTrackDatabase>().pendingSyncDao() }
     single { HttpClientFactory.create(get(), get()) }
     single<ReceiptParser> { ReceiptParserImpl() }
     singleOf(::PreferencesRepositoryImpl).bind<PreferenceRepository>()
+    singleOf(::SyncManager)
     singleOf(::SplashRepositoryImpl).bind<SplashRepository>()
     singleOf(::AuthRemoteDataSourceImpl).bind<AuthRemoteDataSource>()
     singleOf(::RegisterRepositoryImpl).bind<RegisterRepository>()

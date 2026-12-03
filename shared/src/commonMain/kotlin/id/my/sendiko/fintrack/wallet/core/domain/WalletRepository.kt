@@ -6,6 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface WalletRepository {
 
+    fun observeWallets(): Flow<List<Wallet>>
+
+    suspend fun syncWallets(force: Boolean = false): Result<Unit, DataError.Remote>
+
     suspend fun getWallets(): Result<List<Wallet>, DataError.Remote>
 
     suspend fun getWallet(id: String): Result<Wallet, DataError.Remote>

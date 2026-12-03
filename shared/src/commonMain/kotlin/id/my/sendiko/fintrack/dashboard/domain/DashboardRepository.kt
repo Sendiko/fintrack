@@ -11,13 +11,15 @@ import kotlinx.coroutines.flow.Flow
 
 interface DashboardRepository {
 
-    suspend fun getWallets(): Result<List<Wallet>, DataError.Remote>
+    fun observeWallets(): Flow<List<Wallet>>
 
-    suspend fun getCategories(): Result<List<CategoryWithTransactions>, DataError.Remote>
+    fun observeCategories(): Flow<List<CategoryWithTransactions>>
 
-    suspend fun getTodayBudget(): Result<Summary, DataError.Remote>
+    fun observeTodayBudget(): Flow<Summary?>
 
-    suspend fun getTransactions(): Result<List<TransactionWithCategoryAndWallet>, DataError.Remote>
+    fun observeTransactions(): Flow<List<TransactionWithCategoryAndWallet>>
+
+    suspend fun syncDashboard(force: Boolean = false): Result<Unit, DataError.Remote>
 
     fun getUser(): Flow<User>
 

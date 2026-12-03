@@ -4,6 +4,8 @@ sealed interface ListCategoryEvent {
 
     data object OnLoadData : ListCategoryEvent
 
+    data object OnRefresh : ListCategoryEvent
+
     data class OnNameChanged(val name: String) : ListCategoryEvent
 
     data class OnSearchQueryChanged(val query: String) : ListCategoryEvent

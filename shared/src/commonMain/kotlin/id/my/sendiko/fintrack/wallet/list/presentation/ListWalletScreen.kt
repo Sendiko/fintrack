@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -135,32 +136,36 @@ fun ListWalletScreen(
                 )
             },
         ) { paddingValues ->
-            if (state.wallets.isNotEmpty()) {
-                LazyColumn(
-                    contentPadding = paddingValues,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    items(state.wallets) { wallet ->
-                        EditableWalletCard(
-                            wallet = wallet,
-                            onEdit = {
-                                onNavigate(FormWalletDestination(wallet.id))
-                            },
-                            onDelete = { onEvent(ListWalletEvent.OnShowDeleteDialog(wallet.id)) },
+            PullToRefreshBox(
+                modifier = Modifier.padding(paddingValues),
+                isRefreshing = state.isLoading,
+                onRefresh = { onEvent(ListWalletEvent.OnRefresh) },
+            ) {
+                if (state.wallets.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(state.wallets, key = { it.id }) { wallet ->
+                            EditableWalletCard(
+                                wallet = wallet,
+                                onEdit = {
+                                    onNavigate(FormWalletDestination(wallet.id))
+                                },
+                                onDelete = { onEvent(ListWalletEvent.OnShowDeleteDialog(wallet.id)) },
+                            )
+                        }
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.empty_wallet),
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     }
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .padding(paddingValues)
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(Res.string.empty_wallet),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
                 }
             }
         }

@@ -11,18 +11,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.clear_search
 import fintrack.composeapp.generated.resources.empty_transaction
 import fintrack.composeapp.generated.resources.list_transaction_title
 import fintrack.composeapp.generated.resources.search_transaction_hint
@@ -36,6 +40,7 @@ import id.my.sendiko.fintrack.transaction.list.presentation.components.Transacti
 import id.my.sendiko.fintrack.transaction.presentation.components.TransactionCard
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListTransactionScreen(
     state: ListTransactionState,
@@ -61,58 +66,77 @@ fun ListTransactionScreen(
                     )
                 }
             ) { paddingValues ->
-                Column(
-                    modifier = Modifier.fillMaxSize()
+                PullToRefreshBox(
+                    modifier = Modifier
+                        .fillMaxSize()
                         .padding(paddingValues),
+                    isRefreshing = state.isLoading,
+                    onRefresh = { onEvent(ListTransactionEvent.OnRefresh) },
                 ) {
-                    TransactionTypeFilter(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        selectedType = state.selectedType,
-                        onTypeSelected = { type ->
-                            onEvent(ListTransactionEvent.OnTypeChanged(type))
-                        },
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    BaseTextField(
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        value = "",
-                        onValueChange = { },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(Res.string.search_transaction_hint)
-                            )
-                        },
-                        hint = stringResource(Res.string.search_transaction_hint),
-                        trailingIcon = {
-                            IconButton(
-                                onClick = { }
-                            ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        TransactionTypeFilter(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            selectedType = state.selectedType,
+                            onTypeSelected = { type ->
+                                onEvent(ListTransactionEvent.OnTypeChanged(type))
+                            },
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        BaseTextField(
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            value = state.searchQuery,
+                            onValueChange = { onEvent(ListTransactionEvent.OnSearchQueryChanged(it)) },
+                            leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.FilterList,
-                                    contentDescription = ""
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = stringResource(Res.string.search_transaction_hint)
+                                )
+                            },
+                            hint = stringResource(Res.string.search_transaction_hint),
+                            trailingIcon = {
+                                if (state.searchQuery.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { onEvent(ListTransactionEvent.OnSearchQueryChanged("")) }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Clear,
+                                            contentDescription = stringResource(Res.string.clear_search)
+                                        )
+                                    }
+                                } else {
+                                    IconButton(
+                                        onClick = { }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.FilterList,
+                                            contentDescription = ""
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(state.transactions, key = { it.transaction.id }) { transaction ->
+                                TransactionCard(
+                                    transaction = transaction,
+                                    onClick = { onNavigate(FormTransactionDestination(it.type.name, it.id)) }
                                 )
                             }
-                        }
-                    )
-                    LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(state.transactions) { transaction ->
-                            TransactionCard(
-                                transaction = transaction,
-                                onClick = { onNavigate(FormTransactionDestination(it.type.name, it.id)) }
-                            )
-                        }
-                        if (state.transactions.isEmpty()) {
-                            item {
-                                Text(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    text = stringResource(Res.string.empty_transaction),
-                                    textAlign = TextAlign.Center
-                                )
+                            if (state.transactions.isEmpty()) {
+                                item {
+                                    Text(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        text = stringResource(Res.string.empty_transaction),
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }

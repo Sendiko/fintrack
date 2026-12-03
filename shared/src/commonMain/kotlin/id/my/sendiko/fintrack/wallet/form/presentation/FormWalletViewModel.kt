@@ -49,9 +49,11 @@ class FormWalletViewModel(
     }
 
     private fun loadWallet() {
+        val walletId = _state.value.walletId
+        if (walletId.isBlank()) return
         viewModelScope.launch {
             setLoading(true)
-            repository.getWallet(state.value.walletId)
+            repository.getWallet(walletId)
                 .onSuccess { result ->
                     _state.update {
                         it.copy(
@@ -108,7 +110,7 @@ class FormWalletViewModel(
         viewModelScope.launch {
             val userId = state.value.userId
             val wallet = Wallet(
-                id = "",
+                id = state.value.walletId,
                 name = state.value.name,
                 purpose = state.value.purpose,
                 type = state.value.type,

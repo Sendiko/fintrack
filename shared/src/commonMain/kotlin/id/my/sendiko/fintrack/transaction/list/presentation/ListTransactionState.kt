@@ -10,4 +10,5 @@ data class ListTransactionState(
     val message: String = "",
     val transactions: List<TransactionWithCategoryAndWallet> = emptyList(),
     val selectedType: TransactionType? = null,
+    val searchQuery: String = "",
 )

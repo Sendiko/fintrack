@@ -23,6 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,11 +41,48 @@ class FormTransactionViewModel(
     private val parser: ReceiptParser
 ) : ViewModel() {
 
+    private var isInitialized = false
     private val _userId = repository.getUserId()
+    private val _wallets = walletRepository.observeWallets()
+    private val _categories = categoryRepository.observeCategories()
+    private val _prioritizedCategoryId = MutableStateFlow<String?>(null)
     private val _state = MutableStateFlow(FormTransactionState())
-    val state = combine(_state, _userId) { state, userId ->
-        state.copy(userId = userId)
+    val state = combine(
+        _state,
+        _userId,
+        _wallets,
+        _categories,
+        _prioritizedCategoryId,
+    ) { state, userId, wallets, categories, prioritizedId ->
+        val orderedCategories = if (prioritizedId != null) {
+            val selected = categories.find { it.id == prioritizedId }
+            if (selected != null) {
+                listOf(selected) + categories.filterNot { it.id == prioritizedId }
+            } else {
+                categories
+            }
+        } else {
+            categories
+        }
+        state.copy(
+            userId = userId,
+            wallets = wallets,
+            categories = orderedCategories,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FormTransactionState())
+
+    fun initialize(type: String, id: String) {
+        if (isInitialized && _state.value.transactionId == id) return
+        isInitialized = true
+        val parsedType = runCatching { TransactionType.valueOf(type.uppercase()) }
+            .getOrDefault(TransactionType.EXPENSE)
+        _state.update {
+            it.copy(
+                selectedType = parsedType,
+                transactionId = id,
+            )
+        }
+    }
 
     fun onEvent(event: FormTransactionEvent) {
         when (event) {
@@ -93,11 +131,13 @@ class FormTransactionViewModel(
 
     private fun deleteTransaction() {
         viewModelScope.launch {
+            val transactionId = _state.value.transactionId
+            if (transactionId.isBlank()) return@launch
             setLoading(true)
             dismissDialog()
-            repository.deleteTransaction(state.value.transactionId)
+            repository.deleteTransaction(transactionId)
                 .onSuccess { result ->
-                    _state.update { it.copy(message = result) }
+                    _state.update { it.copy(message = result, isSuccess = true) }
                 }
                 .onError { error ->
                     _state.update { it.copy(isError = true, message = error.asUiText().asString()) }
@@ -142,7 +182,7 @@ class FormTransactionViewModel(
     private suspend fun clearState() {
         delay(3.seconds)
         setLoading(false)
-        if (state.value.reviewReceipt) {
+        if (_state.value.reviewReceipt) {
             _state.update { it.copy(reviewReceipt = false) }
         }
         _state.update {
@@ -159,36 +199,14 @@ class FormTransactionViewModel(
 
     private fun loadData() {
         viewModelScope.launch {
-            setLoading(true)
-            walletRepository.getWallets()
-                .onSuccess { result ->
-                    _state.update { it.copy(wallets = result) }
-                }
-                .onError { error ->
-                    _state.update {
-                        it.copy(
-                            isError = true,
-                            message = error.asUiText().asString()
-                        )
-                    }
-                }
-            categoryRepository.getCategories()
-                .onSuccess { result ->
-                    _state.update { it.copy(categories = result) }
-                }
-                .onError { error ->
-                    _state.update {
-                        it.copy(
-                            isError = true,
-                            message = error.asUiText().asString()
-                        )
-                    }
-                }
-            if (state.value.transactionId.isNotBlank()) {
-                repository.getTransaction(state.value.transactionId)
+            val transactionId = _state.value.transactionId
+            if (transactionId.isNotBlank()) {
+                repository.getTransaction(transactionId)
                     .onSuccess { result ->
+                        _prioritizedCategoryId.value = result.category.id
                         _state.update {
                             it.copy(
+                                selectedType = result.transaction.type,
                                 selectedWallet = result.wallet,
                                 selectedCategory = result.category,
                                 name = result.transaction.name,
@@ -197,7 +215,42 @@ class FormTransactionViewModel(
                             )
                         }
                     }
+                    .onError { error ->
+                        _state.update {
+                            it.copy(
+                                isError = true,
+                                message = error.asUiText().asString(),
+                            )
+                        }
+                    }
             }
+
+            val needsInitialSync = state.value.wallets.isEmpty() || state.value.categories.isEmpty()
+            if (needsInitialSync) {
+                setLoading(true)
+            }
+            walletRepository.syncWallets(force = false)
+                .onError { error ->
+                    if (state.value.wallets.isEmpty()) {
+                        _state.update {
+                            it.copy(
+                                isError = true,
+                                message = error.asUiText().asString()
+                            )
+                        }
+                    }
+                }
+            categoryRepository.syncCategories(force = false)
+                .onError { error ->
+                    if (state.value.categories.isEmpty()) {
+                        _state.update {
+                            it.copy(
+                                isError = true,
+                                message = error.asUiText().asString()
+                            )
+                        }
+                    }
+                }
             setLoading(false)
         }
     }
@@ -207,11 +260,9 @@ class FormTransactionViewModel(
     }
 
     fun setType(type: String) {
-        _state.update { it.copy(selectedType = TransactionType.valueOf(type)) }
-    }
-
-    fun setId(id: String) {
-        _state.update { it.copy(transactionId = id) }
+        val parsedType = runCatching { TransactionType.valueOf(type.uppercase()) }
+            .getOrDefault(TransactionType.EXPENSE)
+        _state.update { it.copy(selectedType = parsedType) }
     }
 
     private fun changeWallet(wallet: Wallet) {
@@ -219,20 +270,12 @@ class FormTransactionViewModel(
     }
 
     private fun changeCategory(category: Category, moveToFirst: Boolean) {
+        if (moveToFirst) {
+            _prioritizedCategoryId.value = category.id
+        }
         _state.update { currentState ->
-            val updatedCategories = if (moveToFirst) {
-                val selectedItem = currentState.categories.find { it.id == category.id }
-                if (selectedItem != null) {
-                    listOf(selectedItem) + currentState.categories.filterNot { it.id == category.id }
-                } else {
-                    currentState.categories
-                }
-            } else {
-                currentState.categories
-            }
             currentState.copy(
                 selectedCategory = category,
-                categories = updatedCategories,
                 showCategoriesBottomSheet = false,
             )
         }
@@ -248,32 +291,34 @@ class FormTransactionViewModel(
 
     private fun createTransaction() {
         viewModelScope.launch {
-            if (state.value.selectedWallet == null) {
+            val current = _state.value
+            if (current.selectedWallet == null) {
                 _state.update { it.copy(message = getString(Res.string.choose_wallet_error)) }
                 return@launch
             }
-            if (state.value.selectedCategory == null) {
+            if (current.selectedCategory == null) {
                 _state.update { it.copy(message = getString(Res.string.choose_category_error)) }
                 return@launch
             }
-            if (state.value.name.isBlank()) {
+            if (current.name.isBlank()) {
                 _state.update { it.copy(message = getString(Res.string.set_name_error)) }
                 return@launch
             }
-            if (state.value.amount == 0.0) {
+            if (current.amount == 0.0) {
                 _state.update { it.copy(message = getString(Res.string.set_amount_error)) }
                 return@launch
             }
+            val userId = state.value.userId.ifBlank { repository.getUserId().first() }
             setLoading(true)
-            if (state.value.transactionId.isBlank()) {
+            if (current.transactionId.isBlank()) {
                 repository.postTransaction(
-                    userId = state.value.userId,
-                    categoryId = state.value.selectedCategory?.id.toString(),
-                    walletId = state.value.selectedWallet?.id.toString(),
-                    amount = state.value.amount.toInt(),
-                    name = state.value.name,
-                    type = state.value.selectedType.name.lowercase(),
-                    date = state.value.transactionDate
+                    userId = userId,
+                    categoryId = current.selectedCategory.id,
+                    walletId = current.selectedWallet.id,
+                    amount = current.amount.toInt(),
+                    name = current.name,
+                    type = current.selectedType.name.lowercase(),
+                    date = current.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())
                         .toString()
                 )
@@ -295,14 +340,14 @@ class FormTransactionViewModel(
                     }
             } else {
                 repository.putTransaction(
-                    transactionId = state.value.transactionId,
-                    userId = state.value.userId,
-                    categoryId = state.value.selectedCategory?.id.toString(),
-                    walletId = state.value.selectedWallet?.id.toString(),
-                    amount = state.value.amount.toInt(),
-                    name = state.value.name,
-                    type = state.value.selectedType.name.lowercase(),
-                    date = state.value.transactionDate
+                    transactionId = current.transactionId,
+                    userId = userId,
+                    categoryId = current.selectedCategory.id,
+                    walletId = current.selectedWallet.id,
+                    amount = current.amount.toInt(),
+                    name = current.name,
+                    type = current.selectedType.name.lowercase(),
+                    date = current.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())
                         .toString()
                 )

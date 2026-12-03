@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface TransactionRepository {
 
+    fun observeTransactions(): Flow<List<TransactionWithCategoryAndWallet>>
+
+    suspend fun syncTransactions(force: Boolean = false): Result<Unit, DataError.Remote>
+
     suspend fun getTransactions(): Result<List<TransactionWithCategoryAndWallet>, DataError.Remote>
 
     suspend fun getTransaction(id: String): Result<TransactionWithCategoryAndWallet, DataError.Remote>
@@ -33,7 +37,7 @@ interface TransactionRepository {
         date: String,
     ): Result<Transaction, DataError.Remote>
 
-    suspend fun deleteTransaction(id: String,): Result<String, DataError.Remote>
+    suspend fun deleteTransaction(id: String): Result<String, DataError.Remote>
 
     fun getUserId(): Flow<String>
 

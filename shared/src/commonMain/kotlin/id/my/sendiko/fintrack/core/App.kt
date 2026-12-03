@@ -227,8 +227,7 @@ fun App() {
                 composable<FormTransactionDestination> {
                     val (type, id) = it.toRoute<FormTransactionDestination>()
                     val viewModel = koinViewModel<FormTransactionViewModel>()
-                    viewModel.setType(type)
-                    viewModel.setId(id)
+                    viewModel.initialize(type = type, id = id)
                     val state by viewModel.state.collectAsStateWithLifecycle()
 
                     FormTransactionScreen(
@@ -256,7 +255,8 @@ fun App() {
                     val state by viewModel.state.collectAsStateWithLifecycle()
 
                     ListBudgetScreen(
-                        state = state
+                        state = state,
+                        onRefresh = viewModel::onRefresh,
                     ) {
                         if (it == null)
                             navController.navigateUp()
@@ -282,7 +282,7 @@ fun App() {
                     DetailBudgetScreen(
                         budgetId = budgetId,
                         state = state,
-                        onEvent = { viewModel.fetchBudget(budgetId) },
+                        onEvent = viewModel::onEvent,
                         onNavigateBack = { navController.navigateUp() }
                     )
                 }
@@ -297,7 +297,6 @@ fun App() {
                     onEvent = receiptViewModel::onEvent,
                     onNavigateBack = {
                         receiptViewModel.onEvent(FormTransactionEvent.HideOverlay)
-                        dashboardViewModel.fetchData()
                     }
                 )
             }

@@ -3,8 +3,10 @@ package id.my.sendiko.fintrack.core.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class PreferencesRepositoryImpl(
@@ -48,6 +50,25 @@ class PreferencesRepositoryImpl(
     override fun getUsername(): Flow<String> {
         return dataStore.data.map { prefs ->
             prefs[usernameKey] ?: ""
+        }
+    }
+
+    override suspend fun getLastSyncedAt(key: String): Long {
+        val prefKey = longPreferencesKey("last_sync_$key")
+        return dataStore.data.map { prefs -> prefs[prefKey] ?: 0L }.first()
+    }
+
+    override suspend fun setLastSyncedAt(key: String, timestamp: Long) {
+        val prefKey = longPreferencesKey("last_sync_$key")
+        dataStore.edit { prefs ->
+            prefs[prefKey] = timestamp
+        }
+    }
+
+    override suspend fun clearSyncTimestamps() {
+        dataStore.edit { prefs ->
+            val keysToRemove = prefs.asMap().keys.filter { it.name.startsWith("last_sync_") }
+            keysToRemove.forEach { prefs.remove(it) }
         }
     }
 

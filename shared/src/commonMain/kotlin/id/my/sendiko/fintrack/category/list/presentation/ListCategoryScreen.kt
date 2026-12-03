@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -169,84 +170,90 @@ fun ListCategoryScreen(
             }
         ) { paddingValues ->
             val focusManager = LocalFocusManager.current
-            Column(
+            PullToRefreshBox(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
+                isRefreshing = state.isLoading,
+                onRefresh = { onEvent(ListCategoryEvent.OnRefresh) },
             ) {
-                BaseTextField(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    value = state.searchQuery,
-                    onValueChange = { onEvent(ListCategoryEvent.OnSearchQueryChanged(it)) },
-                    hint = stringResource(Res.string.search_category_hint),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(Res.string.search_category_hint),
-                        )
-                    },
-                    trailingIcon = if (state.searchQuery.isNotEmpty()) {
-                        {
-                            IconButton(
-                                onClick = { onEvent(ListCategoryEvent.OnSearchQueryChanged("")) },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = stringResource(Res.string.clear_search),
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    BaseTextField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        value = state.searchQuery,
+                        onValueChange = { onEvent(ListCategoryEvent.OnSearchQueryChanged(it)) },
+                        hint = stringResource(Res.string.search_category_hint),
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = stringResource(Res.string.search_category_hint),
+                            )
+                        },
+                        trailingIcon = if (state.searchQuery.isNotEmpty()) {
+                            {
+                                IconButton(
+                                    onClick = { onEvent(ListCategoryEvent.OnSearchQueryChanged("")) },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = stringResource(Res.string.clear_search),
+                                    )
+                                }
+                            }
+                        } else null,
+                        imeAction = ImeAction.Search,
+                        onImeAction = { focusManager.clearFocus() },
+                    )
+
+                    if (state.categories.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                text = if (state.searchQuery.isNotBlank()) {
+                                    stringResource(Res.string.empty_search_category)
+                                } else {
+                                    stringResource(Res.string.empty_category)
+                                },
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = 8.dp,
+                                bottom = 88.dp,
+                                start = 16.dp,
+                                end = 16.dp,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(state.categories, key = { it.id }) { category ->
+                                CategoryCard(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    category = category,
+                                    onEdit = {
+                                        onNavigate(FormCategoryDestination(category.id))
+                                    },
+                                    onDelete = {
+                                        onEvent(ListCategoryEvent.OnShowDeleteDialog(category.id))
+                                    },
                                 )
                             }
-                        }
-                    } else null,
-                    imeAction = ImeAction.Search,
-                    onImeAction = { focusManager.clearFocus() },
-                )
-
-                if (state.categories.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            text = if (state.searchQuery.isNotBlank()) {
-                                stringResource(Res.string.empty_search_category)
-                            } else {
-                                stringResource(Res.string.empty_category)
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = 8.dp,
-                            bottom = 88.dp,
-                            start = 16.dp,
-                            end = 16.dp,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(state.categories, key = { it.id }) { category ->
-                            CategoryCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                category = category,
-                                onEdit = {
-                                    onNavigate(FormCategoryDestination(category.id))
-                                },
-                                onDelete = {
-                                    onEvent(ListCategoryEvent.OnShowDeleteDialog(category.id))
-                                },
-                            )
                         }
                     }
                 }
