@@ -29,10 +29,7 @@ import id.my.sendiko.fintrack.wallet.core.domain.WalletType
 
 @Composable
 fun EditableWalletCard(
-    modifier: Modifier = Modifier,
     wallet: Wallet,
-    isVisible: Boolean = false,
-    onVisibilityToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {

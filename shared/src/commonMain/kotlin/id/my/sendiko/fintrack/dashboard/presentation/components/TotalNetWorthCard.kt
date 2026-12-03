@@ -31,8 +31,6 @@ import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.analytics_label
 import fintrack.composeapp.generated.resources.expense_label
 import fintrack.composeapp.generated.resources.ic_analytics
-import fintrack.composeapp.generated.resources.ic_minus
-import fintrack.composeapp.generated.resources.ic_plus
 import fintrack.composeapp.generated.resources.ic_transfer
 import fintrack.composeapp.generated.resources.income_label
 import fintrack.composeapp.generated.resources.mdi_arrow_bottom

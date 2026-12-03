@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.days_left_text
-import fintrack.composeapp.generated.resources.of_left
 import fintrack.composeapp.generated.resources.of_limit
 import id.my.sendiko.fintrack.budget.core.domain.model.Summary
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah

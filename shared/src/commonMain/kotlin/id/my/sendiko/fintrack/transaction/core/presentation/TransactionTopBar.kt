@@ -16,7 +16,6 @@ import fintrack.composeapp.generated.resources.back
 import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.icon
-import id.my.sendiko.fintrack.core.presentation.theme.surface
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import org.jetbrains.compose.resources.stringResource
 

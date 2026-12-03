@@ -142,10 +142,7 @@ fun ListWalletScreen(
                 ) {
                     items(state.wallets) { wallet ->
                         EditableWalletCard(
-                            modifier = Modifier.fillMaxWidth(),
                             wallet = wallet,
-                            isVisible = state.balanceVisible,
-                            onVisibilityToggle = { onEvent(ListWalletEvent.OnBalanceViewChanged(it)) },
                             onEdit = {
                                 onNavigate(FormWalletDestination(wallet.id))
                             },
