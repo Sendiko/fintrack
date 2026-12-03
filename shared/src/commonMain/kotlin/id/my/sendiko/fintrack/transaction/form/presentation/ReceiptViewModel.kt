@@ -208,15 +208,19 @@ class ReceiptViewModel(
                         }
                     }
                 }
-            if (state.value.transactionId.isNotBlank()) {
-                repository.getTransaction(state.value.transactionId)
+            val transactionId = _state.value.transactionId
+            if (transactionId.isNotBlank()) {
+                repository.getTransaction(transactionId)
                     .onSuccess { result ->
+                        _prioritizedCategoryId.value = result.category.id
                         _state.update {
                             it.copy(
+                                selectedType = result.transaction.type,
                                 selectedWallet = result.wallet,
                                 selectedCategory = result.category,
                                 name = result.transaction.name,
-                                amount = result.transaction.amount.toDouble()
+                                amount = result.transaction.amount.toDouble(),
+                                transactionDate = result.transaction.createdAt,
                             )
                         }
                     }

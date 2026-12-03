@@ -93,7 +93,7 @@ class FormCategoryViewModel(
     }
 
     private fun loadCategory() {
-        val current = state.value
+        val current = _state.value
         if (!current.isEditMode || current.categoryId.isBlank()) return
 
         viewModelScope.launch {

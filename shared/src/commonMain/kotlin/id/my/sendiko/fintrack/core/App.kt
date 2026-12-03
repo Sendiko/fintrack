@@ -227,8 +227,7 @@ fun App() {
                 composable<FormTransactionDestination> {
                     val (type, id) = it.toRoute<FormTransactionDestination>()
                     val viewModel = koinViewModel<FormTransactionViewModel>()
-                    viewModel.setType(type)
-                    viewModel.setId(id)
+                    viewModel.initialize(type = type, id = id)
                     val state by viewModel.state.collectAsStateWithLifecycle()
 
                     FormTransactionScreen(
