@@ -114,7 +114,7 @@ class FormWalletViewModel(
                 name = state.value.name,
                 purpose = state.value.purpose,
                 type = state.value.type,
-                amount = state.value.amount.toDouble(),
+                amount = state.value.amount.toDoubleOrNull() ?: 0.0,
                 number = state.value.number
             )
             if (state.value.walletId.isNotBlank()) {
@@ -173,7 +173,8 @@ class FormWalletViewModel(
 
     private fun handleBackspace() {
         if (state.value.amount != "0.0") {
-            _state.update { it.copy(amount = it.amount.dropLast(1)) }
+            val newAmount = state.value.amount.dropLast(1)
+            _state.update { it.copy(amount = newAmount.ifEmpty { "0.0" }) }
         } else _state.update { it.copy(amount = "0.0") }
     }
 

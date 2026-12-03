@@ -8,6 +8,11 @@ class FinTrackApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        try {
+            com.google.android.gms.security.ProviderInstaller.installIfNeeded(this)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         initKoin {
             androidContext(this@FinTrackApp)
         }

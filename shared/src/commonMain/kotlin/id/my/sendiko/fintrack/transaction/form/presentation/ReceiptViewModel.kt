@@ -107,7 +107,7 @@ class ReceiptViewModel(
             _state.update {
                 it.copy(
                     isLoading = false,
-                    amount = parsedReceipt.amount.toDouble(),
+                    amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
                     name = parsedReceipt.receiver,
                 )
             }

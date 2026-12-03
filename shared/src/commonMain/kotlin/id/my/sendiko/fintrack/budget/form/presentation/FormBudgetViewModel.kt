@@ -106,7 +106,7 @@ class FormBudgetViewModel(
         setLoading(true)
         if (state.value.selectedWallet != null) {
             budgetRepository.postBudget(
-                amount = state.value.amount.toInt(),
+                amount = state.value.amount.toDoubleOrNull()?.toInt() ?: 0,
                 startDate = state.value.startDate,
                 endDate = state.value.endDate,
                 walletId = state.value.selectedWallet!!.id
