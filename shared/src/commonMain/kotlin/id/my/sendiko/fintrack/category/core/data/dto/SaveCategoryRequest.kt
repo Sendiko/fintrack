@@ -10,5 +10,14 @@ data class SaveCategoryRequest(
 	val name: String,
 
 	@SerialName("userId")
-	val userId: String
+	val userId: String,
+
+	@SerialName("icon")
+	val icon: String? = null,
+
+	@SerialName("color")
+	val color: String? = null,
+
+	@SerialName("description")
+	val description: String? = null,
 )

@@ -1,6 +1,7 @@
 package id.my.sendiko.fintrack.core.presentation.icon
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
@@ -50,6 +51,7 @@ fun String?.toCategoryImageVector(): ImageVector {
         "medication" -> Icons.Rounded.Medication
         "fitness_center" -> Icons.Rounded.FitnessCenter
         "spa" -> Icons.Rounded.Spa
+        "favorite" -> Icons.Rounded.FavoriteBorder
 
         // Entertainment & Leisure
         "movie" -> Icons.Rounded.Movie
@@ -59,6 +61,7 @@ fun String?.toCategoryImageVector(): ImageVector {
 
         // Family & Education
         "school" -> Icons.Rounded.School
+        "menu_book" -> Icons.AutoMirrored.Rounded.MenuBook
         "child_care" -> Icons.Rounded.ChildCare
 
         // Finance & Income

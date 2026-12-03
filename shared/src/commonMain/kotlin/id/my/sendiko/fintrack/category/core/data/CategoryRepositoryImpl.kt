@@ -21,14 +21,37 @@ class CategoryRepositoryImpl(
         }
     }
 
+    override suspend fun getCategory(id: String): Result<CategoryWithTransactions, DataError.Remote> {
+        return when (val response = dataSource.getCategories()) {
+            is Result.Success -> {
+                val category = response.data.categories
+                    .firstOrNull { it.id == id }
+                    ?.toDomainWithTransaction()
+                if (category != null) {
+                    Result.Success(category)
+                } else {
+                    Result.Error(DataError.Remote.NotFound)
+                }
+            }
+
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
     override suspend fun saveCategory(
         id: String,
         userId: String,
-        name: String
+        name: String,
+        icon: String?,
+        color: String?,
+        description: String?,
     ): Result<Category, DataError.Remote> {
         val request = SaveCategoryRequest(
             name = name,
-            userId = userId
+            userId = userId,
+            icon = icon,
+            color = color,
+            description = description?.takeIf { it.isNotBlank() },
         )
         return if (id.isBlank()) {
             when (val response = dataSource.postCategory(request)) {

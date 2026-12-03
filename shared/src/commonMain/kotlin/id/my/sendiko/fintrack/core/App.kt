@@ -29,12 +29,15 @@ import id.my.sendiko.fintrack.budget.form.presentation.FormBudgetScreen
 import id.my.sendiko.fintrack.budget.form.presentation.FormBudgetViewModel
 import id.my.sendiko.fintrack.budget.list.presentation.ListBudgetScreen
 import id.my.sendiko.fintrack.budget.list.presentation.ListBudgetViewModel
+import id.my.sendiko.fintrack.category.form.presentation.FormCategoryScreen
+import id.my.sendiko.fintrack.category.form.presentation.FormCategoryViewModel
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryScreen
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
 import id.my.sendiko.fintrack.core.navigation.ChangePasswordDestination
 import id.my.sendiko.fintrack.core.navigation.DashboardDestination
 import id.my.sendiko.fintrack.core.navigation.DetailBudgetDestination
 import id.my.sendiko.fintrack.core.navigation.FormBudgetDestination
+import id.my.sendiko.fintrack.core.navigation.FormCategoryDestination
 import id.my.sendiko.fintrack.core.navigation.FormTransactionDestination
 import id.my.sendiko.fintrack.core.navigation.FormWalletDestination
 import id.my.sendiko.fintrack.core.navigation.ListBudgetDestination
@@ -170,7 +173,25 @@ fun App() {
                     ListCategoryScreen(
                         state = state,
                         onEvent = viewModel::onEvent,
-                        onNavigateBack = { navController.navigateUp() }
+                        onNavigate = { destination ->
+                            if (destination == null) {
+                                navController.navigateUp()
+                            } else {
+                                navController.navigate(destination)
+                            }
+                        },
+                    )
+                }
+                composable<FormCategoryDestination> {
+                    val args = it.toRoute<FormCategoryDestination>()
+                    val viewModel = koinViewModel<FormCategoryViewModel>()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    viewModel.setId(args.id)
+
+                    FormCategoryScreen(
+                        state = state,
+                        onEvent = viewModel::onEvent,
+                        onNavigateBack = { navController.navigateUp() },
                     )
                 }
                 composable<FormWalletDestination> {

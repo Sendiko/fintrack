@@ -22,6 +22,7 @@ import id.my.sendiko.fintrack.category.core.data.CategoryRepositoryImpl
 import id.my.sendiko.fintrack.category.core.data.datasource.CategoryDataSource
 import id.my.sendiko.fintrack.category.core.data.datasource.CategoryDataSourceImpl
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
+import id.my.sendiko.fintrack.category.form.presentation.FormCategoryViewModel
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
@@ -81,6 +82,7 @@ val sharedModule = module {
     factory { ChangePasswordViewModel(get()) }
     factory { DashboardViewModel(get()) }
     factory { ListCategoryViewModel(get()) }
+    factory { FormCategoryViewModel(get()) }
     factory { FormWalletViewModel(get()) }
     factory { ListWalletViewModel(get()) }
     factory { ListTransactionViewModel(get()) }

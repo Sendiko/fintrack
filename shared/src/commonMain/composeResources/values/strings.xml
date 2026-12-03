@@ -163,6 +163,24 @@
     <string name="empty_search_category">Kategori tidak ditemukan.</string>
     <string name="clear_search">Hapus pencarian</string>
 
+    <!--  Strings for Form Category  -->
+    <string name="create_category_title">Create Category</string>
+    <string name="edit_category_title">Edit Category</string>
+    <string name="form_category_name_label">Category Name</string>
+    <string name="form_category_name_hint">e.g., Food &amp; Drink</string>
+    <string name="form_category_name_error">Category name cannot be empty.</string>
+    <string name="category_description_label">Description / Tags</string>
+    <string name="category_description_hint">Dining, coffee, snacks, takeaways</string>
+    <string name="choose_icon_label">Choose Icon</string>
+    <string name="choose_icon_group_lifestyle">Lifestyle</string>
+    <string name="more_icons">More icons</string>
+    <string name="save_category_changes">Save Category Changes</string>
+    <string name="create_category_button">Create Category</string>
+    <string name="delete_category_button">Delete Category</string>
+    <string name="clear_category_name">Clear category name</string>
+    <string name="category_created_message">Category created.</string>
+    <string name="category_updated_message">Category updated.</string>
+
     <!-- Budget  -->
     <string name="form_budget_title">Buat anggaran baru</string>
     <string name="start_form_label">Mulai dari</string>

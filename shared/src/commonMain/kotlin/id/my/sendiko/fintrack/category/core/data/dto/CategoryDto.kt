@@ -26,6 +26,9 @@ data class CategoryDto(
 	@SerialName("color")
 	val color: String,
 
+	@SerialName("description")
+	val description: String? = null,
+
 	@SerialName("updatedAt")
 	val updatedAt: String
 ) {
@@ -33,6 +36,7 @@ data class CategoryDto(
         id = id,
         name = name,
 		icon = icon,
-		color = color.toComposeColor()
+		color = color.toComposeColor(),
+		description = description.orEmpty(),
     )
 }

@@ -31,6 +31,9 @@ data class CategoryDtoWithTransactions(
     @SerialName("color")
     val color: String,
 
+    @SerialName("description")
+    val description: String? = null,
+
     @SerialName("updatedAt")
     val updatedAt: String
 ) {
@@ -38,7 +41,8 @@ data class CategoryDtoWithTransactions(
         id = id,
         name = name,
         icon = icon,
-        color = color.toComposeColor()
+        color = color.toComposeColor(),
+        description = description.orEmpty(),
     )
 
     fun toDomainWithTransaction() = CategoryWithTransactions(
@@ -47,5 +51,6 @@ data class CategoryDtoWithTransactions(
         icon = icon,
         color = color.toComposeColor(),
         transactions = this.transactions.map { it.toDomain() },
+        description = description.orEmpty(),
     )
 }

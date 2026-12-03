@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -28,8 +26,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -45,13 +41,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fintrack.composeapp.generated.resources.Res
-import fintrack.composeapp.generated.resources.back
 import fintrack.composeapp.generated.resources.cancel
-import fintrack.composeapp.generated.resources.category_name_hint
-import fintrack.composeapp.generated.resources.category_name_label
 import fintrack.composeapp.generated.resources.clear_search
 import fintrack.composeapp.generated.resources.confirm
-import fintrack.composeapp.generated.resources.create
 import fintrack.composeapp.generated.resources.delete_category_body
 import fintrack.composeapp.generated.resources.delete_category_headline
 import fintrack.composeapp.generated.resources.empty_category
@@ -61,6 +53,7 @@ import fintrack.composeapp.generated.resources.search_category_hint
 import id.my.sendiko.fintrack.category.core.domain.model.CategoryWithTransactions
 import id.my.sendiko.fintrack.category.core.presentation.components.CategoryTopBar
 import id.my.sendiko.fintrack.category.list.presentation.components.CategoryCard
+import id.my.sendiko.fintrack.core.navigation.FormCategoryDestination
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
@@ -80,7 +73,7 @@ import kotlin.time.Clock
 fun ListCategoryScreen(
     state: ListCategoryState,
     onEvent: (ListCategoryEvent) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigate: (Any?) -> Unit,
 ) {
 
     LaunchedEffect(true) {
@@ -150,37 +143,6 @@ fun ListCategoryScreen(
         )
     }
 
-    if (state.showModalBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { onEvent(ListCategoryEvent.OnDismissModalBottomSheet) },
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            ) {
-                Text(
-                    text = stringResource(Res.string.category_name_label),
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Spacer(Modifier.height(4.dp))
-                BaseTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = state.categoryName,
-                    onValueChange = { onEvent(ListCategoryEvent.OnNameChanged(it)) },
-                    hint = stringResource(Res.string.category_name_hint)
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(vertical = 16.dp),
-                    onClick = { onEvent(ListCategoryEvent.OnSave) }
-                ) {
-                    Text(stringResource(Res.string.create))
-                }
-            }
-        }
-    }
-
     NotificationBox(
         message = state.message,
         isLoading = state.isLoading,
@@ -190,12 +152,12 @@ fun ListCategoryScreen(
             topBar = {
                 CategoryTopBar(
                     title = stringResource(Res.string.list_category_title),
-                    onNavigate = onNavigateBack
+                    onNavigate = { onNavigate(null) },
                 )
             },
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = { onEvent(ListCategoryEvent.OnShowModalBottomSheet("", "")) },
+                    onClick = { onNavigate(FormCategoryDestination()) },
                     containerColor = primaryOrange,
                     contentColor = utilityWhite
                 ) {
@@ -279,12 +241,7 @@ fun ListCategoryScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 category = category,
                                 onEdit = {
-                                    onEvent(
-                                        ListCategoryEvent.OnShowModalBottomSheet(
-                                            category.id,
-                                            category.name,
-                                        ),
-                                    )
+                                    onNavigate(FormCategoryDestination(category.id))
                                 },
                                 onDelete = {
                                     onEvent(ListCategoryEvent.OnShowDeleteDialog(category.id))
@@ -343,7 +300,7 @@ private fun ListCategoryScreenPreview() {
                 categories = sampleCategories,
             ),
             onEvent = {},
-            onNavigateBack = {},
+            onNavigate = {},
         )
     }
 }

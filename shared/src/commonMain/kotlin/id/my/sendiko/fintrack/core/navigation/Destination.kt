@@ -18,6 +18,9 @@ data object ChangePasswordDestination
 data object ListCategoryDestination
 
 @Serializable
+data class FormCategoryDestination(val id: String = "")
+
+@Serializable
 data object DashboardDestination
 
 @Serializable

@@ -10,10 +10,15 @@ interface CategoryRepository {
 
     suspend fun getCategories(): Result<List<CategoryWithTransactions>, DataError.Remote>
 
+    suspend fun getCategory(id: String): Result<CategoryWithTransactions, DataError.Remote>
+
     suspend fun saveCategory(
         id: String,
         userId: String,
-        name: String
+        name: String,
+        icon: String? = null,
+        color: String? = null,
+        description: String? = null,
     ): Result<Category, DataError.Remote>
 
     suspend fun deleteCategory(id: String): Result<String, DataError.Remote>

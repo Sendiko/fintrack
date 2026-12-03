@@ -8,5 +8,6 @@ data class CategoryWithTransactions(
     val name: String,
     val icon: String,
     val color: Color,
-    val transactions: List<Transaction>
+    val transactions: List<Transaction>,
+    val description: String = "",
 )
