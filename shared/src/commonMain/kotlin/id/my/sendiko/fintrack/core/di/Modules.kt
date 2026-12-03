@@ -24,6 +24,8 @@ import id.my.sendiko.fintrack.category.core.data.datasource.CategoryDataSourceIm
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
 import id.my.sendiko.fintrack.category.form.presentation.FormCategoryViewModel
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
+import id.my.sendiko.fintrack.core.database.FinTrackDatabase
+import id.my.sendiko.fintrack.core.database.getRoomDatabase
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.preferences.PreferencesRepositoryImpl
@@ -56,6 +58,11 @@ import org.koin.dsl.module
 expect val platformModule: Module
 
 val sharedModule = module {
+    single { getRoomDatabase(get()) }
+    single { get<FinTrackDatabase>().walletDao() }
+    single { get<FinTrackDatabase>().categoryDao() }
+    single { get<FinTrackDatabase>().transactionDao() }
+    single { get<FinTrackDatabase>().budgetDao() }
     single { HttpClientFactory.create(get(), get()) }
     single<ReceiptParser> { ReceiptParserImpl() }
     singleOf(::PreferencesRepositoryImpl).bind<PreferenceRepository>()
