@@ -1,0 +1,16 @@
+package id.my.sendiko.fintrack.core.database.entity
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "transactions")
+data class TransactionEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val amount: Float,
+    val type: String,
+    val categoryId: String,
+    val userId: String,
+    val walletId: String,
+    val createdAt: String,
+)
