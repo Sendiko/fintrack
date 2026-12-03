@@ -1,57 +1,32 @@
 package id.my.sendiko.fintrack.category.form.presentation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -60,31 +35,29 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
-import fintrack.composeapp.generated.resources.cancel
 import fintrack.composeapp.generated.resources.category_description_hint
 import fintrack.composeapp.generated.resources.category_description_label
 import fintrack.composeapp.generated.resources.choose_icon_group_lifestyle
 import fintrack.composeapp.generated.resources.choose_icon_label
 import fintrack.composeapp.generated.resources.clear_category_name
-import fintrack.composeapp.generated.resources.confirm
 import fintrack.composeapp.generated.resources.create_category_button
 import fintrack.composeapp.generated.resources.create_category_title
-import fintrack.composeapp.generated.resources.delete_category_body
 import fintrack.composeapp.generated.resources.delete_category_button
-import fintrack.composeapp.generated.resources.delete_category_headline
 import fintrack.composeapp.generated.resources.edit_category_title
 import fintrack.composeapp.generated.resources.form_category_name_hint
 import fintrack.composeapp.generated.resources.form_category_name_label
-import fintrack.composeapp.generated.resources.more_icons
 import fintrack.composeapp.generated.resources.save_category_changes
 import id.my.sendiko.fintrack.category.core.presentation.components.CategoryTopBar
+import id.my.sendiko.fintrack.category.form.presentation.components.CategoryIconTile
+import id.my.sendiko.fintrack.category.form.presentation.components.CategoryIconsBottomSheet
+import id.my.sendiko.fintrack.category.form.presentation.components.DeleteCategoryDialog
+import id.my.sendiko.fintrack.category.form.presentation.components.MoreIconsTile
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
-import id.my.sendiko.fintrack.core.presentation.icon.CategoryIcon
+import id.my.sendiko.fintrack.core.presentation.buttons.PrimaryButton
+import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
+import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
-import id.my.sendiko.fintrack.core.presentation.theme.icon
-import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
-import id.my.sendiko.fintrack.core.presentation.theme.redError
-import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
+import id.my.sendiko.fintrack.core.presentation.theme.surface
 import id.my.sendiko.fintrack.core.presentation.theme.utilityBlack
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import kotlinx.coroutines.delay
@@ -99,7 +72,6 @@ private sealed interface IconGridSlot {
     data object More : IconGridSlot
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormCategoryScreen(
     state: FormCategoryState,
@@ -122,115 +94,27 @@ fun FormCategoryScreen(
     }
 
     if (state.showDeleteDialog) {
-        BasicAlertDialog(
-            onDismissRequest = { onEvent(FormCategoryEvent.OnDismissDeleteDialog) },
-            content = {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.delete_category_headline),
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
-                        Text(
-                            text = stringResource(Res.string.delete_category_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            OutlinedButton(
-                                shape = RoundedCornerShape(
-                                    topEnd = 4.dp,
-                                    topStart = 8.dp,
-                                    bottomEnd = 4.dp,
-                                    bottomStart = 8.dp,
-                                ),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = secondaryBlue,
-                                ),
-                                border = BorderStroke(1.dp, secondaryBlue),
-                                onClick = { onEvent(FormCategoryEvent.OnDismissDeleteDialog) },
-                                modifier = Modifier.weight(2f),
-                            ) {
-                                Text(stringResource(Res.string.cancel))
-                            }
-                            Spacer(Modifier.width(2.dp))
-                            Button(
-                                modifier = Modifier.weight(3f),
-                                shape = RoundedCornerShape(
-                                    topStart = 4.dp,
-                                    topEnd = 8.dp,
-                                    bottomStart = 4.dp,
-                                    bottomEnd = 8.dp,
-                                ),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = redError,
-                                    contentColor = utilityWhite,
-                                ),
-                                onClick = { onEvent(FormCategoryEvent.OnDelete) },
-                            ) {
-                                Text(stringResource(Res.string.confirm))
-                            }
-                        }
-                    }
-                }
-            },
+        DeleteCategoryDialog(
+            onDismiss = { onEvent(FormCategoryEvent.OnDismissDeleteDialog) },
+            onConfirm = { onEvent(FormCategoryEvent.OnDelete) },
         )
     }
 
     if (state.showIconsBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { onEvent(FormCategoryEvent.OnDismissIconsBottomSheet) },
-            containerColor = utilityWhite,
-            contentColor = secondaryBlue,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            ) {
-                Text(
-                    text = stringResource(Res.string.choose_icon_label),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = utilityBlack,
+        CategoryIconsBottomSheet(
+            icons = state.availableIcons,
+            selectedIcon = state.selectedIcon,
+            columns = ICON_GRID_COLUMNS,
+            onIconSelected = { iconKey ->
+                onEvent(
+                    FormCategoryEvent.OnIconSelected(
+                        icon = iconKey,
+                        moveToFirst = true,
                     ),
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(ICON_GRID_COLUMNS),
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 28.dp),
-                ) {
-                    items(
-                        items = state.availableIcons,
-                        key = { it },
-                    ) { iconKey ->
-                        CategoryIconTile(
-                            modifier = Modifier.fillMaxWidth(),
-                            iconKey = iconKey,
-                            isSelected = iconKey == state.selectedIcon,
-                            onClick = {
-                                onEvent(
-                                    FormCategoryEvent.OnIconSelected(
-                                        icon = iconKey,
-                                        moveToFirst = true,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-        }
+            },
+            onDismiss = { onEvent(FormCategoryEvent.OnDismissIconsBottomSheet) },
+        )
     }
 
     NotificationBox(
@@ -238,22 +122,42 @@ fun FormCategoryScreen(
         isLoading = state.isLoading,
     ) {
         Scaffold(
-            containerColor = Color(0xFFF8FAFC),
+            containerColor = utilityWhite,
             topBar = {
-                Column {
-                    CategoryTopBar(
-                        title = stringResource(
-                            if (state.isEditMode) {
-                                Res.string.edit_category_title
-                            } else {
-                                Res.string.create_category_title
-                            },
-                        ),
-                        onNavigate = onNavigateBack,
-                    )
-                    HorizontalDivider(color = Color(0xFFF1F5F9))
-                }
+                CategoryTopBar(
+                    title = stringResource(
+                        if (state.isEditMode) {
+                            Res.string.edit_category_title
+                        } else {
+                            Res.string.create_category_title
+                        },
+                    ),
+                    onNavigate = onNavigateBack,
+                    actions = {
+                        if (state.isEditMode) {
+                            RoundedIconButton(
+                                icon = Icons.Outlined.Delete,
+                                onClick = { onEvent(FormCategoryEvent.OnShowDeleteDialog) },
+                                contentDescription = stringResource(Res.string.delete_category_button),
+                            )
+                        }
+                    },
+                )
             },
+            bottomBar = {
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(16.dp),
+                    onClick = { onEvent(FormCategoryEvent.OnSave) },
+                    text = stringResource(
+                        if (state.isEditMode) {
+                            Res.string.save_category_changes
+                        } else {
+                            Res.string.create_category_button
+                        },
+                    ),
+                )
+            }
         ) { paddingValues ->
             val visibleIcons = state.availableIcons.take(MAX_VISIBLE_ICONS)
             val iconSlots = visibleIcons.map { IconGridSlot.IconItem(it) } + IconGridSlot.More
@@ -274,7 +178,8 @@ fun FormCategoryScreen(
                     ),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                CategoryFormTextField(
+                BaseTextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.name,
                     onValueChange = { onEvent(FormCategoryEvent.OnNameChanged(it)) },
                     hint = stringResource(Res.string.form_category_name_hint),
@@ -307,7 +212,8 @@ fun FormCategoryScreen(
                     ),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                CategoryFormTextField(
+                BaseTextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.description,
                     onValueChange = { onEvent(FormCategoryEvent.OnDescriptionChanged(it)) },
                     hint = stringResource(Res.string.category_description_hint),
@@ -332,7 +238,7 @@ fun FormCategoryScreen(
                     )
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFFF1ECE9),
+                        color = surface,
                     ) {
                         Text(
                             text = stringResource(Res.string.choose_icon_group_lifestyle),
@@ -352,6 +258,7 @@ fun FormCategoryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     color = Color.White,
+                    border = BorderStroke(1.dp, Color(0xFFF1F5F9)),
                 ) {
                     Column(
                         modifier = Modifier
@@ -367,11 +274,10 @@ fun FormCategoryScreen(
                                 rowSlots.forEach { slot ->
                                     when (slot) {
                                         is IconGridSlot.IconItem -> {
-                                            val isSelected = slot.iconKey == state.selectedIcon
                                             CategoryIconTile(
                                                 modifier = Modifier.weight(1f),
                                                 iconKey = slot.iconKey,
-                                                isSelected = isSelected,
+                                                isSelected = slot.iconKey == state.selectedIcon,
                                                 onClick = {
                                                     onEvent(
                                                         FormCategoryEvent.OnIconSelected(
@@ -400,170 +306,8 @@ fun FormCategoryScreen(
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(vertical = 16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryOrange,
-                        contentColor = utilityWhite,
-                    ),
-                    onClick = { onEvent(FormCategoryEvent.OnSave) },
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (state.isEditMode) {
-                                Res.string.save_category_changes
-                            } else {
-                                Res.string.create_category_button
-                            },
-                        ),
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                        ),
-                    )
-                }
-
-                if (state.isEditMode) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    TextButton(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        onClick = { onEvent(FormCategoryEvent.OnShowDeleteDialog) },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = null,
-                            tint = redError,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(Res.string.delete_category_button),
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = redError,
-                                fontSize = 15.sp,
-                            ),
-                        )
-                    }
-                }
             }
         }
-    }
-}
-
-@Composable
-private fun CategoryFormTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    hint: String,
-    supportingText: String? = null,
-    imeAction: ImeAction = ImeAction.Default,
-    onImeAction: () -> Unit = {},
-    trailingIcon: @Composable (() -> Unit)? = null,
-) {
-    OutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = true,
-        shape = RoundedCornerShape(16.dp),
-        textStyle = MaterialTheme.typography.bodyMedium.copy(
-            fontSize = 15.sp,
-            color = utilityBlack,
-        ),
-        placeholder = {
-            Text(
-                text = hint,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 15.sp,
-                    color = icon.copy(alpha = 0.65f),
-                ),
-            )
-        },
-        trailingIcon = trailingIcon,
-        isError = !supportingText.isNullOrBlank(),
-        supportingText = if (supportingText.isNullOrBlank()) null else {
-            { Text(text = supportingText) }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            errorContainerColor = Color.White,
-            focusedBorderColor = primaryOrange.copy(alpha = 0.6f),
-            unfocusedBorderColor = Color.White,
-            errorBorderColor = redError,
-            cursorColor = primaryOrange,
-        ),
-    )
-}
-
-@Composable
-private fun CategoryIconTile(
-    modifier: Modifier = Modifier,
-    iconKey: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val containerColor = if (isSelected) Color(0xFFFEF0E7) else Color(0xFFF4F6F8)
-    val iconTint = if (isSelected) Color(0xFFC2592B) else icon
-    val shape = RoundedCornerShape(14.dp)
-
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .clip(shape)
-            .background(containerColor)
-            .then(
-                if (isSelected) {
-                    Modifier.border(
-                        width = 1.5.dp,
-                        color = Color(0xFFD96A3A),
-                        shape = shape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        CategoryIcon(
-            iconKey = iconKey,
-            contentDescription = iconKey,
-            tint = iconTint,
-            modifier = Modifier.size(22.dp),
-        )
-    }
-}
-
-@Composable
-private fun MoreIconsTile(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(14.dp)
-
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .clip(shape)
-            .background(Color(0xFFF4F6F8))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.MoreHoriz,
-            contentDescription = stringResource(Res.string.more_icons),
-            tint = icon,
-            modifier = Modifier.size(22.dp),
-        )
     }
 }
 

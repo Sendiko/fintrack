@@ -1,5 +1,6 @@
 package id.my.sendiko.fintrack.category.core.presentation.components
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -19,7 +20,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CategoryTopBar(
     title: String,
-    onNavigate: () -> Unit
+    onNavigate: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
@@ -38,7 +40,8 @@ fun CategoryTopBar(
                 onClick = onNavigate,
                 contentDescription = stringResource(Res.string.back)
             )
-        }
+        },
+        actions = actions
     )
 }
 
