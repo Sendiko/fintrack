@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Title
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -72,6 +73,8 @@ import id.my.sendiko.fintrack.category.core.domain.model.Category
 import id.my.sendiko.fintrack.category.core.presentation.components.CategoryOptionItem
 import id.my.sendiko.fintrack.category.core.presentation.components.CategorySelector
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
+import id.my.sendiko.fintrack.core.presentation.buttons.PrimaryButton
+import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.icon.CategoryIcon
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
@@ -382,6 +385,13 @@ fun FormTransactionScreen(
                         },
                         onNavigateBack = {
                             onNavigateBack()
+                        },
+                        actions = {
+                            RoundedIconButton(
+                                icon = Icons.Outlined.Delete,
+                                onClick = { onEvent(FormTransactionEvent.ShowDeleteDialog) },
+                                contentDescription = stringResource(Res.string.delete_transaction_body)
+                            )
                         }
                     )
                 },
@@ -391,51 +401,13 @@ fun FormTransactionScreen(
                             .padding(16.dp)
                             .height(IntrinsicSize.Min)
                     ) {
-                        Button(
+                        PrimaryButton(
                             modifier = Modifier.weight(1f),
-                            shape = if (state.transactionId.isBlank())
-                                RoundedCornerShape(16.dp)
-                            else RoundedCornerShape(
-                                topStart = 16.dp,
-                                topEnd = 4.dp,
-                                bottomStart = 16.dp,
-                                bottomEnd = 4.dp
-                            ),
-                            contentPadding = PaddingValues(vertical = 16.dp),
                             onClick = {
                                 onEvent(FormTransactionEvent.OnSave)
                             },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = primaryOrange,
-                            )
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.create),
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        if (state.transactionId.isNotBlank()) {
-                            Spacer(Modifier.width(4.dp))
-                            IconButton(
-                                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                                colors = IconButtonDefaults.iconButtonColors(
-                                    containerColor = redError,
-                                    contentColor = utilityWhite
-                                ),
-                                shape = RoundedCornerShape(
-                                    topStart = 4.dp,
-                                    topEnd = 16.dp,
-                                    bottomStart = 4.dp,
-                                    bottomEnd = 16.dp
-                                ),
-                                onClick = { onEvent(FormTransactionEvent.ShowDeleteDialog) }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null
-                                )
-                            }
-                        }
+                            text = stringResource(Res.string.create)
+                        )
                     }
                 }
             ) { paddingValues ->
