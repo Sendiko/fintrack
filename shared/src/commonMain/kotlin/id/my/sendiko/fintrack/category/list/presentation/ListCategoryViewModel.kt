@@ -3,6 +3,7 @@ package id.my.sendiko.fintrack.category.list.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
+import id.my.sendiko.fintrack.category.core.domain.model.CategoryWithTransactions
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -18,15 +19,27 @@ class ListCategoryViewModel(
 ) : ViewModel() {
 
     private val _userId = repository.getUserId()
+    private val _allCategories = MutableStateFlow<List<CategoryWithTransactions>>(emptyList())
+    private val _searchQuery = MutableStateFlow("")
     private val _state = MutableStateFlow(ListCategoryState())
-    val state = combine(_state, _userId) { state, userId ->
-        state.copy(userId = userId)
+    val state = combine(_state, _userId, _allCategories, _searchQuery) { state, userId, allCategories, query ->
+        val filteredCategories = if (query.isBlank()) {
+            allCategories
+        } else {
+            allCategories.filter { it.name.contains(query, ignoreCase = true) }
+        }
+        state.copy(
+            userId = userId,
+            searchQuery = query,
+            categories = filteredCategories,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListCategoryState())
 
     fun onEvent(event: ListCategoryEvent) {
         when (event) {
             ListCategoryEvent.OnLoadData -> loadData()
             is ListCategoryEvent.OnNameChanged -> changeName(event.name)
+            is ListCategoryEvent.OnSearchQueryChanged -> searchCategories(event.query)
             ListCategoryEvent.OnDismissDeleteDialog -> dismissDeleteDialog()
             is ListCategoryEvent.OnShowDeleteDialog -> showDeleteDialog(event.id)
             ListCategoryEvent.OnDismissModalBottomSheet -> dismissModalBottomSheet()
@@ -40,12 +53,17 @@ class ListCategoryViewModel(
         }
     }
 
+    private fun searchCategories(query: String) {
+        _searchQuery.value = query
+    }
+
     private fun deleteCategory() {
         viewModelScope.launch {
             setLoading(true)
             repository.deleteCategory(state.value.categoryId)
                 .onSuccess { result ->
                     _state.update { it.copy(message = result) }
+                    loadData()
                 }
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }
@@ -68,7 +86,7 @@ class ListCategoryViewModel(
             setLoading(true)
             repository.getCategories()
                 .onSuccess { result ->
-                    _state.update { it.copy(categories = result) }
+                    _allCategories.value = result
                 }
                 .onError { error ->
                     _state.update { it.copy(message = error.asUiText().asString()) }

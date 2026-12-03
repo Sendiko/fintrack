@@ -6,6 +6,8 @@ sealed interface ListCategoryEvent {
 
     data class OnNameChanged(val name: String) : ListCategoryEvent
 
+    data class OnSearchQueryChanged(val query: String) : ListCategoryEvent
+
     data class OnShowModalBottomSheet(val id: String, val name: String) : ListCategoryEvent
 
     data object OnDismissModalBottomSheet : ListCategoryEvent

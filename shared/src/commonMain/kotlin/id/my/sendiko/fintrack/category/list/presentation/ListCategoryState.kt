@@ -11,5 +11,6 @@ data class ListCategoryState(
     val showModalBottomSheet: Boolean = false,
     val showDeleteDialog: Boolean = false,
     val categoryName: String = "",
+    val searchQuery: String = "",
     val categories: List<CategoryWithTransactions> = emptyList()
 )

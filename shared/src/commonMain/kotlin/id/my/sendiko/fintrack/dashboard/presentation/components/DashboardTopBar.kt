@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.greeting
 import fintrack.composeapp.generated.resources.notifications
+import id.my.sendiko.fintrack.core.navigation.ListCategoryDestination
 import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import org.jetbrains.compose.resources.stringResource
@@ -29,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 fun DashboardTopBar(
     modifier: Modifier = Modifier,
     username: String,
+    onNavigate: (Any) -> Unit
 ) {
     Row(
         modifier = modifier,
@@ -51,7 +53,7 @@ fun DashboardTopBar(
         }
         RoundedIconButton(
             icon = Icons.Default.Category,
-            onClick = {  },
+            onClick = { onNavigate(ListCategoryDestination) },
             contentDescription = stringResource(Res.string.notifications)
         )
     }
@@ -64,7 +66,8 @@ fun DashboardTopBarPrev() {
         Surface {
             DashboardTopBar(
                 modifier = Modifier.fillMaxWidth(),
-                username = "Sendiko"
+                username = "Sendiko",
+                onNavigate = { }
             )
         }
     }
