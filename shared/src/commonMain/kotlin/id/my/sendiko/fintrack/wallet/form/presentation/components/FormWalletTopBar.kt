@@ -1,5 +1,6 @@
 package id.my.sendiko.fintrack.wallet.form.presentation.components
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -21,7 +22,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun FormWalletTopBar(
     title: String,
-    onNavigate: () -> Unit
+    onNavigate: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
@@ -40,7 +42,8 @@ fun FormWalletTopBar(
                 onClick = onNavigate,
                 contentDescription = stringResource(Res.string.back)
             )
-        }
+        },
+        actions = actions
     )
 }
 

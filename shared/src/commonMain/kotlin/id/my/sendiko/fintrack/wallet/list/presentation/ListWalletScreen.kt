@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,12 +34,14 @@ import androidx.compose.ui.unit.dp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.cancel
 import fintrack.composeapp.generated.resources.confirm
+import fintrack.composeapp.generated.resources.create_wallet_title
 import fintrack.composeapp.generated.resources.delete_wallet_body
 import fintrack.composeapp.generated.resources.delete_wallet_headline
 import fintrack.composeapp.generated.resources.empty_wallet
 import fintrack.composeapp.generated.resources.wallet_list_title
 import id.my.sendiko.fintrack.core.navigation.FormWalletDestination
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
+import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.redError
 import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
@@ -132,6 +136,14 @@ fun ListWalletScreen(
                     title = stringResource(Res.string.wallet_list_title),
                     onNavigate = {
                         onNavigate(null)
+                    },
+                    actions = {
+                        RoundedIconButton(
+                            modifier = Modifier,
+                            icon = Icons.Outlined.Add,
+                            onClick = { onNavigate(FormWalletDestination) },
+                            contentDescription = stringResource(Res.string.create_wallet_title)
+                        )
                     }
                 )
             },

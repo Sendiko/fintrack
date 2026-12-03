@@ -28,20 +28,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
-import fintrack.composeapp.generated.resources.analytics_label
 import fintrack.composeapp.generated.resources.expense_label
-import fintrack.composeapp.generated.resources.ic_analytics
-import fintrack.composeapp.generated.resources.ic_transfer
 import fintrack.composeapp.generated.resources.income_label
 import fintrack.composeapp.generated.resources.mdi_arrow_bottom
 import fintrack.composeapp.generated.resources.mdi_arrow_out
 import fintrack.composeapp.generated.resources.total_net_worth
-import fintrack.composeapp.generated.resources.transfer_label
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.greenApproved
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
-import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -53,8 +48,6 @@ fun TotalNetWorthCard(
     totalNetWorth: Double,
     onIncomeClick: () -> Unit,
     onExpenseClick: () -> Unit,
-    onTransferClick: () -> Unit,
-    onAnalyticsClick: () -> Unit,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -107,24 +100,6 @@ fun TotalNetWorthCard(
                     circleColor = primaryOrange,
                     iconTint = utilityWhite,
                     onClick = onExpenseClick,
-                )
-
-                QuickActionButton(
-                    modifier = Modifier.weight(1f),
-                    label = stringResource(Res.string.transfer_label),
-                    iconRes = Res.drawable.ic_transfer,
-                    circleColor = Color(0xFFD0E6FA),
-                    iconTint = secondaryBlue,
-                    onClick = onTransferClick,
-                )
-
-                QuickActionButton(
-                    modifier = Modifier.weight(1f),
-                    label = stringResource(Res.string.analytics_label),
-                    iconRes = Res.drawable.ic_analytics,
-                    circleColor = utilityWhite,
-                    iconTint = secondaryBlue,
-                    onClick = onAnalyticsClick,
                 )
             }
         }
@@ -187,9 +162,7 @@ private fun TotalNetWorthCardPreview() {
         TotalNetWorthCard(
             totalNetWorth = 1500000.0,
             onIncomeClick = {  },
-            onExpenseClick = {  },
-            onTransferClick = {  },
-            onAnalyticsClick = {  }
+            onExpenseClick = {  }
         )
     }
 }

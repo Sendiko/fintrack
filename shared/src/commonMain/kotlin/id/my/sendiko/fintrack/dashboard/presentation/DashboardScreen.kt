@@ -106,9 +106,7 @@ fun DashboardScreen(
                             },
                             onExpenseClick = {
                                 onNavigate(FormTransactionDestination(type = TransactionType.EXPENSE.name))
-                            },
-                            onTransferClick = { },
-                            onAnalyticsClick = { }
+                            }
                         )
                     }
                     item {
