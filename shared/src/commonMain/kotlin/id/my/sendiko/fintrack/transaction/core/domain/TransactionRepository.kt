@@ -24,6 +24,7 @@ interface TransactionRepository {
         name: String,
         type: String,
         date: String,
+        description: String = "",
     ): Result<Transaction, DataError.Remote>
 
     suspend fun putTransaction(
@@ -35,6 +36,7 @@ interface TransactionRepository {
         name: String,
         type: String,
         date: String,
+        description: String = "",
     ): Result<Transaction, DataError.Remote>
 
     suspend fun deleteTransaction(id: String): Result<String, DataError.Remote>

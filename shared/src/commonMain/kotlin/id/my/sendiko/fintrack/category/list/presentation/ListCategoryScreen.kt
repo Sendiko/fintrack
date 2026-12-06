@@ -274,10 +274,10 @@ private fun ListCategoryScreenPreview() {
             icon = "bolt",
             color = Color(0xFFD97706),
             transactions = listOf(
-                Transaction("1", "Electricity", 350000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
-                Transaction("2", "Water", 150000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
-                Transaction("3", "Internet", 250000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
-                Transaction("4", "Mobile", 100000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
+                Transaction("1", "Electricity", description = "lorem ipsum", 350000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
+                Transaction("2", "Water", description = "lorem ipsum", 150000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
+                Transaction("3", "Internet", description = "lorem ipsum", 250000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
+                Transaction("4", "Mobile", description = "lorem ipsum", 100000f, TransactionType.EXPENSE, "1", "u1", "w1", now),
             ),
         ),
         CategoryWithTransactions(
@@ -286,8 +286,8 @@ private fun ListCategoryScreenPreview() {
             icon = "restaurant",
             color = Color(0xFFEF4444),
             transactions = listOf(
-                Transaction("5", "Lunch", 45000f, TransactionType.EXPENSE, "2", "u1", "w1", now),
-                Transaction("6", "Coffee", 28000f, TransactionType.EXPENSE, "2", "u1", "w1", now),
+                Transaction("5", "Lunch", description = "lorem ipsum", 45000f, TransactionType.EXPENSE, "2", "u1", "w1", now),
+                Transaction("6", "Coffee", description = "lorem ipsum", 28000f, TransactionType.EXPENSE, "2", "u1", "w1", now),
             ),
         ),
         CategoryWithTransactions(
@@ -296,7 +296,7 @@ private fun ListCategoryScreenPreview() {
             icon = "directions_car",
             color = Color(0xFF3B82F6),
             transactions = listOf(
-                Transaction("7", "Fuel", 200000f, TransactionType.EXPENSE, "3", "u1", "w1", now),
+                Transaction("7", "Fuel", description = "lorem ipsum", 200000f, TransactionType.EXPENSE, "3", "u1", "w1", now),
             ),
         ),
     )

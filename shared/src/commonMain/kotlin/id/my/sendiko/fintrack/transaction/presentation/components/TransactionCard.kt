@@ -59,12 +59,12 @@ fun TransactionCard(
     transaction: TransactionWithCategoryAndWallet,
     onClick: (Transaction) -> Unit,
 ) {
-    val surfaceColor = when (transaction.transaction.type) {
+    val surfaceColor = when (transaction.type) {
         INCOME -> greenApproved.copy(alpha = 0.2f)
         EXPENSE -> redError.copy(alpha = 0.2f)
     }
 
-    val iconColor = when (transaction.transaction.type) {
+    val iconColor = when (transaction.type) {
         INCOME -> greenApproved
         EXPENSE -> redError
     }
@@ -80,14 +80,15 @@ fun TransactionCard(
         onClick = {
             onClick(
                 Transaction(
-                    id = transaction.transaction.id,
-                    name = transaction.transaction.name,
-                    amount = transaction.transaction.amount,
-                    type = transaction.transaction.type,
-                    categoryId = transaction.transaction.categoryId,
-                    userId = transaction.transaction.userId,
-                    walletId = transaction.transaction.walletId,
-                    createdAt = transaction.transaction.createdAt
+                    id = transaction.id,
+                    merchant = transaction.merchant,
+                    description = transaction.description,
+                    amount = transaction.amount,
+                    type = transaction.type,
+                    categoryId = transaction.categoryId,
+                    userId = transaction.userId,
+                    walletId = transaction.walletId,
+                    createdAt = transaction.createdAt
                 )
             )
         },
@@ -126,7 +127,7 @@ fun TransactionCard(
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
-                    text = transaction.transaction.name,
+                    text = transaction.merchant,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = utilityBlack,
@@ -162,7 +163,7 @@ fun TransactionCard(
                     )
 
                     Text(
-                        text = transaction.transaction.createdAt
+                        text = transaction.createdAt
                             .toInstant(TimeZone.currentSystemDefault())
                             .toRelativeDateTimeString(),
                         maxLines = 1,
@@ -178,7 +179,7 @@ fun TransactionCard(
                 horizontalAlignment = Alignment.End,
             ) {
                 Text(
-                    text = transaction.transaction.amount.toDouble().toRupiah(),
+                    text = transaction.amount.toDouble().toRupiah(),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = iconColor,
@@ -255,16 +256,15 @@ fun TransactionCardPreview() {
             TransactionCard(
                 onClick = { },
                 transaction = TransactionWithCategoryAndWallet(
-                    transaction = Transaction(
-                        id = "1",
-                        name = "Point Coffee",
-                        amount = 25000f,
-                        type = INCOME,
-                        categoryId = "TODO()",
-                        userId = "TODO()",
-                        walletId = "TODO()",
-                        createdAt = now
-                    ),
+                    id = "1",
+                    merchant = "Point Coffee",
+                    description = "lorem ipsum",
+                    amount = 25000f,
+                    type = INCOME,
+                    categoryId = "TODO()",
+                    userId = "TODO()",
+                    walletId = "TODO()",
+                    createdAt = now,
                     category = Category(
                         id = "TODO()",
                         name = "Food and Drink",

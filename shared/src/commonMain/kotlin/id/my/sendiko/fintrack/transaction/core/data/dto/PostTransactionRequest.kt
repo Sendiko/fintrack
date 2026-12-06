@@ -12,8 +12,11 @@ data class PostTransactionRequest(
 	@SerialName("amount")
 	val amount: Int,
 
-	@SerialName("name")
-	val name: String,
+	@SerialName("merchant")
+	val merchant: String,
+
+	@SerialName("description")
+	val description: String,
 
 	@SerialName("type")
 	val type: String,

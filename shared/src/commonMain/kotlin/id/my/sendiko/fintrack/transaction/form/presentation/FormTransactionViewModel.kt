@@ -206,12 +206,12 @@ class FormTransactionViewModel(
                         _prioritizedCategoryId.value = result.category.id
                         _state.update {
                             it.copy(
-                                selectedType = result.transaction.type,
+                                selectedType = result.type,
                                 selectedWallet = result.wallet,
                                 selectedCategory = result.category,
-                                name = result.transaction.name,
-                                amount = result.transaction.amount.toDouble(),
-                                transactionDate = result.transaction.createdAt,
+                                name = result.merchant,
+                                amount = result.amount.toDouble(),
+                                transactionDate = result.createdAt,
                             )
                         }
                     }

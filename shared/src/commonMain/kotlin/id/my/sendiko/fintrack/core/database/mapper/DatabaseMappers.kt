@@ -20,6 +20,7 @@ import id.my.sendiko.fintrack.transaction.core.data.dto.TransactionsDto
 import id.my.sendiko.fintrack.transaction.core.data.dto.TransactionsDtoWithWallet
 import id.my.sendiko.fintrack.transaction.core.domain.model.Transaction
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
+import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionWithCategoryAndWallet
 import id.my.sendiko.fintrack.wallet.core.data.dto.WalletDto
 import id.my.sendiko.fintrack.wallet.core.data.dto.WalletDtoWithTransaction
 import id.my.sendiko.fintrack.wallet.core.domain.Wallet
@@ -107,7 +108,8 @@ fun CategoryDtoWithTransactions.toEntity(): CategoryEntity = CategoryEntity(
 
 fun TransactionEntity.toDomain(): Transaction = Transaction(
     id = id,
-    name = name,
+    merchant = merchant,
+    description = description,
     amount = amount,
     type = runCatching { TransactionType.valueOf(type.uppercase()) }
         .getOrDefault(TransactionType.EXPENSE),
@@ -117,9 +119,28 @@ fun TransactionEntity.toDomain(): Transaction = Transaction(
     createdAt = convertStringToDateTime(createdAt),
 )
 
+fun TransactionEntity.toDomainWithCategoryAndWallet(
+    category: Category,
+    wallet: Wallet,
+): TransactionWithCategoryAndWallet = TransactionWithCategoryAndWallet(
+    id = id,
+    merchant = merchant,
+    description = description,
+    amount = amount,
+    type = runCatching { TransactionType.valueOf(type.uppercase()) }
+        .getOrDefault(TransactionType.EXPENSE),
+    categoryId = categoryId,
+    userId = userId,
+    walletId = walletId,
+    createdAt = convertStringToDateTime(createdAt),
+    category = category,
+    wallet = wallet,
+)
+
 fun Transaction.toEntity(createdAtIso: String? = null): TransactionEntity = TransactionEntity(
     id = id,
-    name = name,
+    merchant = merchant,
+    description = description,
     amount = amount,
     type = type.name.lowercase(),
     categoryId = categoryId,
@@ -130,7 +151,8 @@ fun Transaction.toEntity(createdAtIso: String? = null): TransactionEntity = Tran
 
 fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
     id = id,
-    name = name,
+    merchant = merchant,
+    description = description,
     amount = amount.toFloat(),
     type = type.lowercase(),
     categoryId = categoryId,
@@ -141,7 +163,8 @@ fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
 
 fun TransactionsDtoWithWallet.toEntity(): TransactionEntity = TransactionEntity(
     id = id,
-    name = name,
+    merchant = merchant,
+    description = description,
     amount = amount.toFloat(),
     type = type.lowercase(),
     categoryId = categoryId,

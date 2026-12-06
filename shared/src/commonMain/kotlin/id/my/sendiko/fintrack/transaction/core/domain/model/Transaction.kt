@@ -4,7 +4,8 @@ import kotlinx.datetime.LocalDateTime
 
 data class Transaction(
     val id: String,
-    val name: String,
+    val merchant: String,
+    val description: String,
     val amount: Float,
     val type: TransactionType,
     val categoryId: String,

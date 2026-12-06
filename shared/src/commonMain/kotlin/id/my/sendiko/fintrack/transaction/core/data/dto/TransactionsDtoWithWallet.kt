@@ -27,8 +27,11 @@ data class TransactionsDtoWithWallet(
     @SerialName("wallet")
     val wallet: WalletDto,
 
-    @SerialName("name")
-    val name: String,
+    @SerialName("merchant")
+    val merchant: String,
+
+    @SerialName("description")
+    val description: String,
 
     @SerialName("id")
     val id: String,
@@ -50,7 +53,8 @@ data class TransactionsDtoWithWallet(
 ) {
     fun toDomain() = Transaction(
         id = id,
-        name = name,
+        merchant = merchant,
+        description = description,
         amount = amount.toFloat(),
         type = TransactionType.valueOf(type.uppercase()),
         categoryId = categoryId,
@@ -60,7 +64,15 @@ data class TransactionsDtoWithWallet(
     )
 
     fun toDomainWithCategoryAndWallet() = TransactionWithCategoryAndWallet(
-        transaction = this.toDomain(),
+        id = id,
+        merchant = merchant,
+        description = description,
+        amount = amount.toFloat(),
+        type = TransactionType.valueOf(type.uppercase()),
+        categoryId = categoryId,
+        userId = userId,
+        walletId = walletId,
+        createdAt = convertStringToDateTime(createdAt),
         category = this.category.toDomain(),
         wallet = this.wallet.toDomain()
     )

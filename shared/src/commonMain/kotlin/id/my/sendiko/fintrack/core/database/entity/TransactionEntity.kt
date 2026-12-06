@@ -6,7 +6,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "transactions")
 data class TransactionEntity(
     @PrimaryKey val id: String,
-    val name: String,
+    val merchant: String,
+    val description: String = "",
     val amount: Float,
     val type: String,
     val categoryId: String,

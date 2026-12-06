@@ -30,7 +30,7 @@ internal const val DATABASE_NAME = "fintrack.db"
         TodaySummaryEntity::class,
         PendingSyncEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ConstructedBy(FinTrackDatabaseConstructor::class)

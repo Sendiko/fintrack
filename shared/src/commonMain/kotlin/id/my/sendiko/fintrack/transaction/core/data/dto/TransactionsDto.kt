@@ -18,8 +18,8 @@ data class TransactionsDto(
 	@SerialName("amount")
 	val amount: Int,
 
-	@SerialName("name")
-	val name: String,
+	@SerialName("merchant")
+	val merchant: String,
 
 	@SerialName("id")
 	val id: String,
@@ -34,11 +34,15 @@ data class TransactionsDto(
 	val categoryId: String,
 
 	@SerialName("updatedAt")
-	val updatedAt: String
+	val updatedAt: String,
+
+	@SerialName("description")
+	val description: String,
 ) {
 	fun toDomain() = Transaction(
         id = id,
-        name = name,
+        merchant = merchant,
+		description = description,
         amount = amount.toFloat(),
         type = TransactionType.valueOf(type.uppercase()),
         categoryId = categoryId,

@@ -36,31 +36,31 @@ class ListTransactionViewModel(
         val availableMonths = buildSet {
             add(TransactionMonth.current())
             state.selectedMonth?.let(::add)
-            allTransactions.forEach { add(it.transaction.createdAt.date.toTransactionMonth()) }
+            allTransactions.forEach { add(it.createdAt.date.toTransactionMonth()) }
         }.sortedDescending()
 
         val monthAndWalletTransactions = allTransactions.filter { item ->
             val matchesMonth = state.selectedMonth == null ||
-                item.transaction.createdAt.date.toTransactionMonth() == state.selectedMonth
+                item.createdAt.date.toTransactionMonth() == state.selectedMonth
             val matchesWallet = validSelectedWalletId == null ||
                 item.wallet.id == validSelectedWalletId
             matchesMonth && matchesWallet
         }
 
         val totalIncome = monthAndWalletTransactions
-            .filter { it.transaction.type == TransactionType.INCOME }
-            .sumOf { it.transaction.amount.toDouble() }
+            .filter { it.type == TransactionType.INCOME }
+            .sumOf { it.amount.toDouble() }
         val totalExpense = monthAndWalletTransactions
-            .filter { it.transaction.type == TransactionType.EXPENSE }
-            .sumOf { it.transaction.amount.toDouble() }
+            .filter { it.type == TransactionType.EXPENSE }
+            .sumOf { it.amount.toDouble() }
         val netAmount = totalIncome - totalExpense
 
         val filtered = monthAndWalletTransactions
-            .sortedByDescending { it.transaction.createdAt }
+            .sortedByDescending { it.createdAt }
             .filter { item ->
-                val matchesType = state.selectedType == null || item.transaction.type == state.selectedType
+                val matchesType = state.selectedType == null || item.type == state.selectedType
                 val matchesQuery = state.searchQuery.isBlank() ||
-                    item.transaction.name.contains(state.searchQuery, ignoreCase = true) ||
+                    item.merchant.contains(state.searchQuery, ignoreCase = true) ||
                     item.category.name.contains(state.searchQuery, ignoreCase = true) ||
                     item.wallet.name.contains(state.searchQuery, ignoreCase = true)
                 matchesType && matchesQuery

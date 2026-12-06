@@ -70,7 +70,7 @@ class DashboardViewModel(
                 )
             },
             topCategory = topCategory,
-            transactions = cached.transactions.sortedByDescending { it.transaction.createdAt },
+            transactions = cached.transactions.sortedByDescending { it.createdAt },
             summary = cached.summary,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardState())

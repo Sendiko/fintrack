@@ -67,7 +67,7 @@ fun ListTransactionScreen(
     }
 
     val groupedTransactions = remember(state.transactions) {
-        state.transactions.groupBy { it.transaction.createdAt.date }
+        state.transactions.groupBy { it.createdAt.date }
     }
 
     NotificationBox(
@@ -167,10 +167,10 @@ fun ListTransactionScreen(
                                 val dayTotal = dayTransactions.sumOf { item ->
                                     when (state.selectedType) {
                                         TransactionType.INCOME, TransactionType.EXPENSE ->
-                                            item.transaction.amount.toDouble()
-                                        null -> when (item.transaction.type) {
-                                            TransactionType.INCOME -> item.transaction.amount.toDouble()
-                                            TransactionType.EXPENSE -> -item.transaction.amount.toDouble()
+                                            item.amount.toDouble()
+                                        null -> when (item.type) {
+                                            TransactionType.INCOME -> item.amount.toDouble()
+                                            TransactionType.EXPENSE -> -item.amount.toDouble()
                                         }
                                     }
                                 }
@@ -182,7 +182,7 @@ fun ListTransactionScreen(
                                 }
                                 items(
                                     items = dayTransactions,
-                                    key = { it.transaction.id },
+                                    key = { it.id },
                                 ) { transaction ->
                                     TransactionCard(
                                         transaction = transaction,
@@ -236,16 +236,15 @@ private fun ListTransactionScreenPreview() {
     )
     val sampleTransactions = listOf(
         TransactionWithCategoryAndWallet(
-            transaction = Transaction(
-                id = "t1",
-                name = "Point Coffee",
-                amount = 28_000f,
-                type = TransactionType.EXPENSE,
-                categoryId = "c1",
-                userId = "u1",
-                walletId = "w2",
-                createdAt = dec3Afternoon,
-            ),
+            id = "t1",
+            merchant = "Point Coffee",
+            description = "lorem ipsum",
+            amount = 28_000f,
+            type = TransactionType.EXPENSE,
+            categoryId = "c1",
+            userId = "u1",
+            walletId = "w2",
+            createdAt = dec3Afternoon,
             category = Category(
                 id = "c1",
                 name = "Food & Drink",
@@ -255,16 +254,15 @@ private fun ListTransactionScreenPreview() {
             wallet = eMoneyWallet,
         ),
         TransactionWithCategoryAndWallet(
-            transaction = Transaction(
-                id = "t2",
-                name = "Monthly Salary",
-                amount = 8_500_000f,
-                type = TransactionType.INCOME,
-                categoryId = "c2",
-                userId = "u1",
-                walletId = "w1",
-                createdAt = dec3Morning,
-            ),
+            id = "t2",
+            merchant = "Monthly Salary",
+            description = "lorem ipsum",
+            amount = 8_500_000f,
+            type = TransactionType.INCOME,
+            categoryId = "c2",
+            userId = "u1",
+            walletId = "w1",
+            createdAt = dec3Morning,
             category = Category(
                 id = "c2",
                 name = "Salary",
@@ -274,16 +272,15 @@ private fun ListTransactionScreenPreview() {
             wallet = mainWallet,
         ),
         TransactionWithCategoryAndWallet(
-            transaction = Transaction(
-                id = "t3",
-                name = "Electricity Bill",
-                amount = 350_000f,
-                type = TransactionType.EXPENSE,
-                categoryId = "c3",
-                userId = "u1",
-                walletId = "w1",
-                createdAt = dec2Evening,
-            ),
+            id = "t3",
+            merchant = "Electricity Bill",
+            description = "lorem ipsum",
+            amount = 350_000f,
+            type = TransactionType.EXPENSE,
+            categoryId = "c3",
+            userId = "u1",
+            walletId = "w1",
+            createdAt = dec2Evening,
             category = Category(
                 id = "c3",
                 name = "Utilities & Bills",

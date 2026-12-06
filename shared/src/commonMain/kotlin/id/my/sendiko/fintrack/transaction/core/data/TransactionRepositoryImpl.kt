@@ -14,6 +14,7 @@ import id.my.sendiko.fintrack.core.database.entity.SyncOperation
 import id.my.sendiko.fintrack.core.database.entity.TransactionEntity
 import id.my.sendiko.fintrack.core.database.entity.WalletEntity
 import id.my.sendiko.fintrack.core.database.mapper.toDomain
+import id.my.sendiko.fintrack.core.database.mapper.toDomainWithCategoryAndWallet
 import id.my.sendiko.fintrack.core.database.mapper.toEntity
 import id.my.sendiko.fintrack.core.network.utils.DataError
 import id.my.sendiko.fintrack.core.network.utils.Result
@@ -84,8 +85,7 @@ class TransactionRepositoryImpl(
             val wallet = walletDao.getWalletById(cached.walletId)?.toDomain()
                 ?: fallbackWallet(cached.walletId)
             return Result.Success(
-                TransactionWithCategoryAndWallet(
-                    transaction = cached.toDomain(),
+                cached.toDomainWithCategoryAndWallet(
                     category = category,
                     wallet = wallet,
                 )
@@ -113,11 +113,13 @@ class TransactionRepositoryImpl(
         name: String,
         type: String,
         date: String,
+        description: String,
     ): Result<Transaction, DataError.Remote> {
         val request = PostTransactionRequest(
             walletId = walletId,
             amount = amount,
-            name = name,
+            merchant = name,
+            description = description,
             type = type,
             userId = userId,
             categoryId = categoryId,
@@ -160,11 +162,13 @@ class TransactionRepositoryImpl(
         name: String,
         type: String,
         date: String,
+        description: String,
     ): Result<Transaction, DataError.Remote> {
         val request = PostTransactionRequest(
             walletId = walletId,
             amount = amount,
-            name = name,
+            merchant = name,
+            description = description,
             type = type,
             userId = userId,
             categoryId = categoryId,
@@ -173,7 +177,8 @@ class TransactionRepositoryImpl(
         val previous = transactionDao.getTransactionById(transactionId)
         val localUpdated = TransactionEntity(
             id = transactionId,
-            name = name,
+            merchant = name,
+            description = description,
             amount = amount.toFloat(),
             type = type.lowercase(),
             categoryId = categoryId,
@@ -291,7 +296,8 @@ class TransactionRepositoryImpl(
         val localId = SyncManager.generateLocalId()
         val localEntity = TransactionEntity(
             id = localId,
-            name = request.name,
+            merchant = request.merchant,
+            description = request.description,
             amount = request.amount.toFloat(),
             type = request.type.lowercase(),
             categoryId = request.categoryId,
@@ -417,8 +423,7 @@ class TransactionRepositoryImpl(
         val categoryMap = categories.associate { it.id to it.toDomain() }
         val walletMap = wallets.associate { it.id to it.toDomain() }
         return transactions.map { entity ->
-            TransactionWithCategoryAndWallet(
-                transaction = entity.toDomain(),
+            entity.toDomainWithCategoryAndWallet(
                 category = categoryMap[entity.categoryId] ?: fallbackCategory(entity.categoryId),
                 wallet = walletMap[entity.walletId] ?: fallbackWallet(entity.walletId),
             )

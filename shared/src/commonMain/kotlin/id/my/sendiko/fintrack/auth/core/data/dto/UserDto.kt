@@ -11,9 +11,6 @@ data class UserDto(
 	@SerialName("createdAt")
 	val createdAt: String,
 
-	@SerialName("password")
-	val password: String,
-
 	@SerialName("name")
 	val name: String,
 

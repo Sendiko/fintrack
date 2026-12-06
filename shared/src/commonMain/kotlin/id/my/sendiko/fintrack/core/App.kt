@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.auth.changepassword.presentation.ChangePasswordScreen
 import id.my.sendiko.fintrack.auth.changepassword.presentation.ChangePasswordViewModel
 import id.my.sendiko.fintrack.auth.login.presentation.LoginScreen
@@ -77,6 +79,17 @@ fun App() {
         val dashboardViewModel = koinViewModel<DashboardViewModel>()
 
         val navController = rememberNavController()
+
+        val preferenceRepository = koinInject<PreferenceRepository>()
+        val token by preferenceRepository.getToken().collectAsStateWithLifecycle(initialValue = "")
+
+        LaunchedEffect(token) {
+            if (token.isBlank()) {
+                navController.navigate(SplashDestination) {
+                    popUpTo(0)
+                }
+            }
+        }
 
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(

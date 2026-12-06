@@ -12,6 +12,7 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -52,11 +53,21 @@ object HttpClientFactory {
                         val token = preferences.getToken().firstOrNull()
                         if (!token.isNullOrBlank()) BearerTokens(token, "") else null
                     }
+                    sendWithoutRequest { true }
                 }
             }
             defaultRequest {
                 contentType(ContentType.Application.Json)
                 url(BASE_URL)
+            }
+            HttpResponseValidator {
+                validateResponse { response ->
+                    if (response.status.value == 401) {
+                        preferences.setToken("")
+                        preferences.setUserId("")
+                        preferences.setUsername("")
+                    }
+                }
             }
         }
     }
