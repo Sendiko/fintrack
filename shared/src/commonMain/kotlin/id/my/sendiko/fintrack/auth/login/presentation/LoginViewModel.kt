@@ -6,15 +6,19 @@ import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
+import id.my.sendiko.fintrack.core.notification.PushNotificationManager
+import id.my.sendiko.fintrack.core.notification.getDeviceInfo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 class LoginViewModel(
-    private val repository: LoginRepository
+    private val repository: LoginRepository,
+    private val pushNotificationManager: PushNotificationManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
@@ -73,6 +77,7 @@ class LoginViewModel(
                     token = result.token,
                     username = result.data.name
                 )
+                registerFcmToken()
                 _state.update {
                     it.copy(
                         isLoading = false,
@@ -91,6 +96,20 @@ class LoginViewModel(
             }
             clearState()
         }
+    }
+
+    private suspend fun registerFcmToken() {
+        val fcmToken = pushNotificationManager.token.first()
+            .ifBlank { pushNotificationManager.syncToken().orEmpty() }
+        if (fcmToken.isBlank()) return
+
+        val (deviceName, platform, timezone) = getDeviceInfo()
+        repository.postFcmToken(
+            token = fcmToken,
+            deviceName = deviceName,
+            platform = platform,
+            timezone = timezone,
+        )
     }
 
 }

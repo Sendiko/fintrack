@@ -1,5 +1,6 @@
 package id.my.sendiko.fintrack.core.notification.data.dto
 
+import id.my.sendiko.fintrack.core.notification.domain.model.Device
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -26,4 +27,14 @@ data class DeviceDto(
 
     @SerialName("updatedAt")
     val updatedAt: String
-)
+) {
+    fun toDomain() = Device(
+        id = id,
+        userId = userId,
+        deviceName = deviceName,
+        platform = platform,
+        token = token,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
+}

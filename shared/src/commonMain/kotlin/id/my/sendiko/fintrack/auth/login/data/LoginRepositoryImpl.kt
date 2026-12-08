@@ -6,12 +6,16 @@ import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.auth.login.domain.model.UserWithToken
 import id.my.sendiko.fintrack.core.network.utils.DataError
 import id.my.sendiko.fintrack.core.network.utils.Result
+import id.my.sendiko.fintrack.core.notification.data.datasource.NotificationDataSource
+import id.my.sendiko.fintrack.core.notification.data.dto.PostFcmTokenRequest
+import id.my.sendiko.fintrack.core.notification.domain.model.Device
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.sync.SyncManager
 import kotlinx.coroutines.flow.first
 
 class LoginRepositoryImpl(
     private val remoteDataSource: AuthRemoteDataSource,
+    private val notificationDataSource: NotificationDataSource,
     private val prefs: PreferenceRepository,
     private val syncManager: SyncManager,
 ) : LoginRepository {
@@ -39,6 +43,24 @@ class LoginRepositoryImpl(
         prefs.setUserId(userId)
         prefs.setToken(token)
         prefs.setUsername(username)
+    }
+
+    override suspend fun postFcmToken(
+        token: String,
+        deviceName: String,
+        platform: String,
+        timezone: String
+    ): Result<Device, DataError.Remote> {
+        val request = PostFcmTokenRequest(
+            token = token,
+            deviceName = deviceName,
+            platform = platform,
+            timezone = timezone
+        )
+        return when (val response = notificationDataSource.postFcmToken(request)) {
+            is Result.Success -> Result.Success(response.data.deviceDto.toDomain())
+            is Result.Error -> Result.Error(response.error)
+        }
     }
 
 }
