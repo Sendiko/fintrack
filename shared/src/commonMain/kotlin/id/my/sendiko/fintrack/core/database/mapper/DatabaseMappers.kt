@@ -152,7 +152,7 @@ fun Transaction.toEntity(createdAtIso: String? = null): TransactionEntity = Tran
 fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
     id = id,
     merchant = merchant,
-    description = description,
+    description = description ?: "",
     amount = amount.toFloat(),
     type = type.lowercase(),
     categoryId = categoryId,
@@ -164,7 +164,7 @@ fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
 fun TransactionsDtoWithWallet.toEntity(): TransactionEntity = TransactionEntity(
     id = id,
     merchant = merchant,
-    description = description,
+    description = description ?: "",
     amount = amount.toFloat(),
     type = type.lowercase(),
     categoryId = categoryId,
