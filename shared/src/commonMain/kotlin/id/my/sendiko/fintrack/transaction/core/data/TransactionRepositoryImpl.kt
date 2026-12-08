@@ -110,15 +110,15 @@ class TransactionRepositoryImpl(
         categoryId: String,
         walletId: String,
         amount: Int,
-        name: String,
+        merchant: String,
+        description: String,
         type: String,
         date: String,
-        description: String,
     ): Result<Transaction, DataError.Remote> {
         val request = PostTransactionRequest(
             walletId = walletId,
             amount = amount,
-            merchant = name,
+            merchant = merchant,
             description = description,
             type = type,
             userId = userId,
@@ -159,15 +159,15 @@ class TransactionRepositoryImpl(
         categoryId: String,
         walletId: String,
         amount: Int,
-        name: String,
+        merchant: String,
+        description: String,
         type: String,
         date: String,
-        description: String,
     ): Result<Transaction, DataError.Remote> {
         val request = PostTransactionRequest(
             walletId = walletId,
             amount = amount,
-            merchant = name,
+            merchant = merchant,
             description = description,
             type = type,
             userId = userId,
@@ -177,7 +177,7 @@ class TransactionRepositoryImpl(
         val previous = transactionDao.getTransactionById(transactionId)
         val localUpdated = TransactionEntity(
             id = transactionId,
-            merchant = name,
+            merchant = merchant,
             description = description,
             amount = amount.toFloat(),
             type = type.lowercase(),

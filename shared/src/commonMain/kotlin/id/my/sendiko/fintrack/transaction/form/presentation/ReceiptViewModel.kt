@@ -6,7 +6,7 @@ import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.choose_category_error
 import fintrack.composeapp.generated.resources.choose_wallet_error
 import fintrack.composeapp.generated.resources.set_amount_error
-import fintrack.composeapp.generated.resources.set_name_error
+import fintrack.composeapp.generated.resources.set_merchant_error
 import fintrack.composeapp.generated.resources.transaction_recorded
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
 import id.my.sendiko.fintrack.category.core.domain.model.Category
@@ -83,7 +83,8 @@ class ReceiptViewModel(
             is FormTransactionEvent.OnWalletChanged -> changeWallet(event.wallet)
             is FormTransactionEvent.OnTypeChanged -> setType(event.type)
             is FormTransactionEvent.OnCategoryChanged -> changeCategory(event.category, event.moveToFirst)
-            is FormTransactionEvent.OnNameChanged -> changeName(event.name)
+            is FormTransactionEvent.OnMerchantChanged -> changeMerchant(event.merchant)
+            is FormTransactionEvent.OnDescriptionChanged -> changeDescription(event.description)
             is FormTransactionEvent.OnAmountChanged -> handleNumberPress(event.amount)
             is FormTransactionEvent.OnTransactionDateChanged -> changeTransactionDate(event.dateTime)
             FormTransactionEvent.OnSave -> createTransaction()
@@ -108,7 +109,7 @@ class ReceiptViewModel(
                 it.copy(
                     isLoading = false,
                     amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
-                    name = parsedReceipt.receiver,
+                    merchant = parsedReceipt.receiver,
                 )
             }
         }
@@ -218,7 +219,8 @@ class ReceiptViewModel(
                                 selectedType = result.type,
                                 selectedWallet = result.wallet,
                                 selectedCategory = result.category,
-                                name = result.merchant,
+                                merchant = result.merchant,
+                                description = result.description,
                                 amount = result.amount.toDouble(),
                                 transactionDate = result.createdAt,
                             )
@@ -229,8 +231,12 @@ class ReceiptViewModel(
         }
     }
 
-    private fun changeName(name: String) {
-        _state.update { it.copy(name = name) }
+    private fun changeMerchant(merchant: String) {
+        _state.update { it.copy(merchant = merchant) }
+    }
+
+    private fun changeDescription(description: String) {
+        _state.update { it.copy(description = description) }
     }
 
     fun setType(type: String) {
@@ -273,8 +279,8 @@ class ReceiptViewModel(
                 _state.update { it.copy(message = getString(Res.string.choose_category_error)) }
                 return@launch
             }
-            if (state.value.name.isBlank()) {
-                _state.update { it.copy(message = getString(Res.string.set_name_error)) }
+            if (state.value.merchant.isBlank()) {
+                _state.update { it.copy(message = getString(Res.string.set_merchant_error)) }
                 return@launch
             }
             if (state.value.amount == 0.0) {
@@ -288,7 +294,8 @@ class ReceiptViewModel(
                     categoryId = state.value.selectedCategory?.id.toString(),
                     walletId = state.value.selectedWallet?.id.toString(),
                     amount = state.value.amount.toInt(),
-                    name = state.value.name,
+                    merchant = state.value.merchant,
+                    description = state.value.description,
                     type = state.value.selectedType.name.lowercase(),
                     date = state.value.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())
@@ -317,7 +324,8 @@ class ReceiptViewModel(
                     categoryId = state.value.selectedCategory?.id.toString(),
                     walletId = state.value.selectedWallet?.id.toString(),
                     amount = state.value.amount.toInt(),
-                    name = state.value.name,
+                    merchant = state.value.merchant,
+                    description = state.value.description,
                     type = state.value.selectedType.name.lowercase(),
                     date = state.value.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())

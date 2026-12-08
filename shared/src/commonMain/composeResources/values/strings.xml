@@ -130,6 +130,11 @@
     <string name="choose_category_label">Pilih kategori</string>
     <string name="choose_category_hint">Pilih salah satu kategori Anda</string>
     <string name="choose_category_error">Silakan pilih kategori.</string>
+    <string name="merchant_name_label">Nama Merchant</string>
+    <string name="merchant_name_hint">Indomaret, Point Coffee, dll.</string>
+    <string name="set_merchant_error">Tetapkan nama merchant untuk transaksi ini.</string>
+    <string name="transaction_description_label">Deskripsi</string>
+    <string name="transaction_description_hint">Tambahkan catatan atau detail transaksi.</string>
     <string name="set_income_name_label">Pemasukan apa ini?</string>
     <string name="set_expense_name_label">Pengeluaran apa ini?</string>
     <string name="set_income_name_hint">Sumber pemasukan ini.</string>

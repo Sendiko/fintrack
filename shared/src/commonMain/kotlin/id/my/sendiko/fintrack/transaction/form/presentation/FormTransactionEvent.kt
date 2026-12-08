@@ -30,7 +30,8 @@ sealed interface FormTransactionEvent {
     data object DismissDatePicker: FormTransactionEvent
     data object ShowTimePicker: FormTransactionEvent
     data object DismissTimePicker: FormTransactionEvent
-    data class OnNameChanged(val name: String) : FormTransactionEvent
+    data class OnMerchantChanged(val merchant: String) : FormTransactionEvent
+    data class OnDescriptionChanged(val description: String) : FormTransactionEvent
     data class OnTypeChanged(val type: String) : FormTransactionEvent
     data class OnWalletChanged(val wallet: Wallet): FormTransactionEvent
     data class OnCategoryChanged(

@@ -21,10 +21,10 @@ interface TransactionRepository {
         categoryId: String,
         walletId: String,
         amount: Int,
-        name: String,
+        merchant: String,
+        description: String,
         type: String,
         date: String,
-        description: String = "",
     ): Result<Transaction, DataError.Remote>
 
     suspend fun putTransaction(
@@ -33,10 +33,10 @@ interface TransactionRepository {
         categoryId: String,
         walletId: String,
         amount: Int,
-        name: String,
+        merchant: String,
+        description: String,
         type: String,
         date: String,
-        description: String = "",
     ): Result<Transaction, DataError.Remote>
 
     suspend fun deleteTransaction(id: String): Result<String, DataError.Remote>

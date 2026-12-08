@@ -27,7 +27,8 @@ data class FormTransactionState(
     val selectedWallet: Wallet? = null,
     val selectedCategory: Category? = null,
     val selectedType: TransactionType = TransactionType.INCOME,
-    val name: String = "",
+    val merchant: String = "",
+    val description: String = "",
     val amount: Double = 0.0,
     val transactionDate: LocalDateTime = Clock.System.now()
         .toLocalDateTime(TimeZone.currentSystemDefault()),

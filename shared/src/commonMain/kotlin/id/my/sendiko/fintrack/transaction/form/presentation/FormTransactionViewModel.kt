@@ -6,7 +6,7 @@ import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.choose_category_error
 import fintrack.composeapp.generated.resources.choose_wallet_error
 import fintrack.composeapp.generated.resources.set_amount_error
-import fintrack.composeapp.generated.resources.set_name_error
+import fintrack.composeapp.generated.resources.set_merchant_error
 import fintrack.composeapp.generated.resources.transaction_recorded
 import id.my.sendiko.fintrack.category.core.domain.CategoryRepository
 import id.my.sendiko.fintrack.category.core.domain.model.Category
@@ -98,7 +98,8 @@ class FormTransactionViewModel(
             is FormTransactionEvent.OnWalletChanged -> changeWallet(event.wallet)
             is FormTransactionEvent.OnTypeChanged -> setType(event.type)
             is FormTransactionEvent.OnCategoryChanged -> changeCategory(event.category, event.moveToFirst)
-            is FormTransactionEvent.OnNameChanged -> changeName(event.name)
+            is FormTransactionEvent.OnMerchantChanged -> changeMerchant(event.merchant)
+            is FormTransactionEvent.OnDescriptionChanged -> changeDescription(event.description)
             FormTransactionEvent.OnSave -> createTransaction()
             FormTransactionEvent.OnDelete -> deleteTransaction()
             is FormTransactionEvent.ProcessSharedImage -> handleImageProcessing(event.imageBytes)
@@ -123,7 +124,7 @@ class FormTransactionViewModel(
                 it.copy(
                     isLoading = false,
                     amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
-                    name = parsedReceipt.receiver,
+                    merchant = parsedReceipt.receiver,
                 )
             }
         }
@@ -209,7 +210,8 @@ class FormTransactionViewModel(
                                 selectedType = result.type,
                                 selectedWallet = result.wallet,
                                 selectedCategory = result.category,
-                                name = result.merchant,
+                                merchant = result.merchant,
+                                description = result.description,
                                 amount = result.amount.toDouble(),
                                 transactionDate = result.createdAt,
                             )
@@ -255,8 +257,12 @@ class FormTransactionViewModel(
         }
     }
 
-    private fun changeName(name: String) {
-        _state.update { it.copy(name = name) }
+    private fun changeMerchant(merchant: String) {
+        _state.update { it.copy(merchant = merchant) }
+    }
+
+    private fun changeDescription(description: String) {
+        _state.update { it.copy(description = description) }
     }
 
     fun setType(type: String) {
@@ -300,8 +306,8 @@ class FormTransactionViewModel(
                 _state.update { it.copy(message = getString(Res.string.choose_category_error)) }
                 return@launch
             }
-            if (current.name.isBlank()) {
-                _state.update { it.copy(message = getString(Res.string.set_name_error)) }
+            if (current.merchant.isBlank()) {
+                _state.update { it.copy(message = getString(Res.string.set_merchant_error)) }
                 return@launch
             }
             if (current.amount == 0.0) {
@@ -316,7 +322,8 @@ class FormTransactionViewModel(
                     categoryId = current.selectedCategory.id,
                     walletId = current.selectedWallet.id,
                     amount = current.amount.toInt(),
-                    name = current.name,
+                    merchant = current.merchant,
+                    description = current.description,
                     type = current.selectedType.name.lowercase(),
                     date = current.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())
@@ -345,7 +352,8 @@ class FormTransactionViewModel(
                     categoryId = current.selectedCategory.id,
                     walletId = current.selectedWallet.id,
                     amount = current.amount.toInt(),
-                    name = current.name,
+                    merchant = current.merchant,
+                    description = current.description,
                     type = current.selectedType.name.lowercase(),
                     date = current.transactionDate
                         .toInstant(TimeZone.currentSystemDefault())

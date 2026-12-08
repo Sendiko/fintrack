@@ -19,8 +19,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Title
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -44,7 +45,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -61,10 +64,12 @@ import fintrack.composeapp.generated.resources.delete_transaction_headline
 import fintrack.composeapp.generated.resources.edit_expense_title
 import fintrack.composeapp.generated.resources.edit_income_title
 import fintrack.composeapp.generated.resources.empty_category
+import fintrack.composeapp.generated.resources.merchant_name_hint
+import fintrack.composeapp.generated.resources.merchant_name_label
 import fintrack.composeapp.generated.resources.select_time_title
-import fintrack.composeapp.generated.resources.set_expense_name_hint
-import fintrack.composeapp.generated.resources.set_expense_name_label
 import fintrack.composeapp.generated.resources.transaction_date_label
+import fintrack.composeapp.generated.resources.transaction_description_hint
+import fintrack.composeapp.generated.resources.transaction_description_label
 import id.my.sendiko.fintrack.category.core.domain.model.Category
 import id.my.sendiko.fintrack.category.core.presentation.components.CategoryOptionItem
 import id.my.sendiko.fintrack.category.core.presentation.components.CategorySelector
@@ -102,6 +107,7 @@ fun FormTransactionScreen(
     onEvent: (FormTransactionEvent) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(true) {
         onEvent(FormTransactionEvent.LoadData)
@@ -427,25 +433,60 @@ fun FormTransactionScreen(
                     }
                     item {
                         Text(
-                            text = stringResource(Res.string.set_expense_name_label),
+                            text = stringResource(Res.string.merchant_name_label),
                             style = MaterialTheme.typography.labelLarge
                         )
                         Spacer(Modifier.height(8.dp))
                         BaseTextField(
                             modifier = Modifier.fillMaxWidth(),
-                            value = state.name,
-                            onValueChange = { onEvent(FormTransactionEvent.OnNameChanged(it)) },
-                            hint = stringResource(Res.string.set_expense_name_hint),
+                            value = state.merchant,
+                            onValueChange = { onEvent(FormTransactionEvent.OnMerchantChanged(it)) },
+                            hint = stringResource(Res.string.merchant_name_hint),
+                            imeAction = ImeAction.Next,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.Title,
-                                    contentDescription = stringResource(Res.string.set_expense_name_label)
+                                    imageVector = Icons.Default.Storefront,
+                                    contentDescription = stringResource(Res.string.merchant_name_label)
                                 )
                             },
                             trailingIcon = {
-                                if (state.name.isNotBlank()) {
+                                if (state.merchant.isNotBlank()) {
                                     IconButton(
-                                        onClick = { onEvent(FormTransactionEvent.OnNameChanged("")) }
+                                        onClick = { onEvent(FormTransactionEvent.OnMerchantChanged("")) }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Clear,
+                                            contentDescription = ""
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    item {
+                        Text(
+                            text = stringResource(Res.string.transaction_description_label),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        BaseTextField(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = state.description,
+                            onValueChange = { onEvent(FormTransactionEvent.OnDescriptionChanged(it)) },
+                            hint = stringResource(Res.string.transaction_description_hint),
+                            singleLine = false,
+                            imeAction = ImeAction.Done,
+                            onImeAction = { focusManager.clearFocus() },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Notes,
+                                    contentDescription = stringResource(Res.string.transaction_description_label)
+                                )
+                            },
+                            trailingIcon = {
+                                if (state.description.isNotBlank()) {
+                                    IconButton(
+                                        onClick = { onEvent(FormTransactionEvent.OnDescriptionChanged("")) }
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
@@ -516,7 +557,8 @@ fun FormTransactionScreenPrev() {
     FinTrackTheme {
         FormTransactionScreen(
             state = FormTransactionState(
-                name = "",
+                merchant = "",
+                description = "",
                 amount = 50000.0
             ),
             onEvent = {  },
