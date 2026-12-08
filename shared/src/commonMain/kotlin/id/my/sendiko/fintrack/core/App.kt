@@ -14,10 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.my.sendiko.fintrack.core.notification.PushNotificationManager
+import id.my.sendiko.fintrack.core.notification.domain.NotificationPayload
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.auth.changepassword.presentation.ChangePasswordScreen
 import id.my.sendiko.fintrack.auth.changepassword.presentation.ChangePasswordViewModel
@@ -54,6 +58,7 @@ import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
 import id.my.sendiko.fintrack.splash.presentation.SplashScreen
 import id.my.sendiko.fintrack.splash.presentation.SplashViewModel
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
+import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionEvent
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionScreen
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionViewModel
@@ -81,7 +86,10 @@ fun App() {
         val navController = rememberNavController()
 
         val preferenceRepository = koinInject<PreferenceRepository>()
+        val pushNotificationManager = koinInject<PushNotificationManager>()
         val token by preferenceRepository.getToken().collectAsStateWithLifecycle(initialValue = "")
+        val pendingNotification by pushNotificationManager.pendingNotification.collectAsStateWithLifecycle()
+        val currentBackStackEntry by navController.currentBackStackEntryAsState()
 
         LaunchedEffect(token) {
             if (token.isBlank()) {
@@ -89,6 +97,41 @@ fun App() {
                     popUpTo(0)
                 }
             }
+        }
+
+        LaunchedEffect(pendingNotification, currentBackStackEntry, token) {
+            val payload = pendingNotification ?: return@LaunchedEffect
+            if (token.isBlank()) return@LaunchedEffect
+
+            val currentDestination = currentBackStackEntry?.destination ?: return@LaunchedEffect
+            val isAuthOrSplash = currentDestination.hasRoute<SplashDestination>() ||
+                currentDestination.hasRoute<LoginDestination>() ||
+                currentDestination.hasRoute<RegisterDestination>() ||
+                currentDestination.hasRoute<ChangePasswordDestination>()
+            if (isAuthOrSplash) return@LaunchedEffect
+
+            when (payload) {
+                is NotificationPayload.MealReminder -> {
+                    navController.navigate(
+                        FormTransactionDestination(
+                            type = TransactionType.EXPENSE.name,
+                            initialDescription = payload.meal.displayLabel(),
+                        )
+                    )
+                }
+
+                is NotificationPayload.MonthlyAnalysis -> {
+                    navController.navigate(
+                        ListTransactionDestination(
+                            year = payload.year,
+                            month = payload.monthNumber,
+                        )
+                    )
+                }
+
+                is NotificationPayload.Unknown -> Unit
+            }
+            pushNotificationManager.consumePendingNotification()
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -238,9 +281,13 @@ fun App() {
                     )
                 }
                 composable<FormTransactionDestination> {
-                    val (type, id) = it.toRoute<FormTransactionDestination>()
+                    val args = it.toRoute<FormTransactionDestination>()
                     val viewModel = koinViewModel<FormTransactionViewModel>()
-                    viewModel.initialize(type = type, id = id)
+                    viewModel.initialize(
+                        type = args.type,
+                        id = args.id,
+                        initialDescription = args.initialDescription,
+                    )
                     val state by viewModel.state.collectAsStateWithLifecycle()
 
                     FormTransactionScreen(
@@ -250,7 +297,9 @@ fun App() {
                     )
                 }
                 composable<ListTransactionDestination> {
+                    val args = it.toRoute<ListTransactionDestination>()
                     val viewModel = koinViewModel<ListTransactionViewModel>()
+                    viewModel.initializeMonth(year = args.year, monthNumber = args.month)
                     val state by viewModel.state.collectAsStateWithLifecycle()
 
                     ListTransactionScreen(

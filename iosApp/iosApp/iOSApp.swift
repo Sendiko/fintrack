@@ -55,6 +55,28 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     ) {
         completionHandler([.banner, .badge, .sound])
     }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        var payload: [String: String] = [:]
+        for (key, value) in userInfo {
+            if let keyString = key as? String {
+                if let stringValue = value as? String {
+                    payload[keyString] = stringValue
+                } else if let numberValue = value as? NSNumber {
+                    payload[keyString] = numberValue.stringValue
+                }
+            }
+        }
+        if !payload.isEmpty {
+            IosPushNotificationBridge.shared.onNotificationTapped(data: payload)
+        }
+        completionHandler()
+    }
 }
 
 #if canImport(FirebaseMessaging)

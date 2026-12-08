@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import id.my.sendiko.fintrack.androidapp.notification.FinTrackNotificationHelper
 import id.my.sendiko.fintrack.core.App
 import id.my.sendiko.fintrack.core.notification.PushNotificationManager
+import id.my.sendiko.fintrack.core.notification.domain.NotificationPayload
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionEvent
 import id.my.sendiko.fintrack.transaction.form.presentation.ReceiptViewModel
 import kotlinx.coroutines.launch
@@ -70,7 +71,17 @@ class MainActivity : ComponentActivity(), KoinComponent {
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
+        if (intent == null) return
+
+        val notificationData = extractNotificationPayload(intent)
+        if (notificationData.isNotEmpty()) {
+            val handled = pushNotificationManager.handleNotificationPayload(notificationData)
+            if (handled != null) {
+                clearNotificationExtras(intent)
+            }
+        }
+
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
             val uri = intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
             uri?.let { targetUri ->
                 contentResolver.openInputStream(targetUri)?.use { inputStream ->
@@ -78,6 +89,31 @@ class MainActivity : ComponentActivity(), KoinComponent {
                     receiptViewModel.onEvent(FormTransactionEvent.ProcessSharedImage(imageBytes))
                 }
             }
+        }
+    }
+
+    private fun extractNotificationPayload(intent: Intent): Map<String, String> {
+        val extras = intent.extras ?: return emptyMap()
+        val data = mutableMapOf<String, String>()
+        for (key in extras.keySet()) {
+            val value = extras.getString(key)
+            if (value != null) {
+                data[key] = value
+            }
+        }
+        return data
+    }
+
+    private fun clearNotificationExtras(intent: Intent) {
+        listOf(
+            NotificationPayload.KEY_TYPE,
+            NotificationPayload.KEY_ROUTE,
+            NotificationPayload.KEY_MEAL,
+            NotificationPayload.KEY_MONTH,
+            NotificationPayload.KEY_YEAR,
+            NotificationPayload.KEY_MONTH_NUMBER,
+        ).forEach { key ->
+            intent.removeExtra(key)
         }
     }
 

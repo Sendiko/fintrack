@@ -30,10 +30,17 @@ data class FormWalletDestination(val id: String = "")
 data object ListWalletDestination
 
 @Serializable
-data class FormTransactionDestination(val type: String, val id: String = "")
+data class FormTransactionDestination(
+    val type: String,
+    val id: String = "",
+    val initialDescription: String = "",
+)
 
 @Serializable
-data object ListTransactionDestination
+data class ListTransactionDestination(
+    val year: Int? = null,
+    val month: Int? = null,
+)
 
 @Serializable
 data object FormBudgetDestination

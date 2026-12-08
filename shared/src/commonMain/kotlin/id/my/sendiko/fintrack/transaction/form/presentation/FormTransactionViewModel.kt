@@ -71,7 +71,7 @@ class FormTransactionViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FormTransactionState())
 
-    fun initialize(type: String, id: String) {
+    fun initialize(type: String, id: String, initialDescription: String = "") {
         if (isInitialized && _state.value.transactionId == id) return
         isInitialized = true
         val parsedType = runCatching { TransactionType.valueOf(type.uppercase()) }
@@ -80,6 +80,11 @@ class FormTransactionViewModel(
             it.copy(
                 selectedType = parsedType,
                 transactionId = id,
+                description = if (id.isBlank() && initialDescription.isNotBlank()) {
+                    initialDescription
+                } else {
+                    it.description
+                },
             )
         }
     }

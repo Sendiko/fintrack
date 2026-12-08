@@ -15,12 +15,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Month
 
 class ListTransactionViewModel(
     val repository: TransactionRepository,
     val walletRepository: WalletRepository,
 ) : ViewModel() {
 
+    private var isMonthInitialized = false
     private val _allTransactions = repository.observeTransactions()
     private val _wallets = walletRepository.observeWallets()
     private val _state = MutableStateFlow(ListTransactionState())
@@ -75,6 +77,21 @@ class ListTransactionViewModel(
             netAmount = netAmount,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListTransactionState())
+
+    fun initializeMonth(year: Int?, monthNumber: Int?) {
+        if (isMonthInitialized) return
+        val month = monthNumber?.let { Month.entries.getOrNull(it - 1) } ?: return
+        val targetYear = year ?: return
+        isMonthInitialized = true
+        _state.update {
+            it.copy(
+                selectedMonth = TransactionMonth(
+                    year = targetYear,
+                    month = month,
+                )
+            )
+        }
+    }
 
     fun onEvent(event: ListTransactionEvent) {
         when (event) {

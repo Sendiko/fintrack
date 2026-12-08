@@ -198,7 +198,7 @@ fun DashboardScreen(
                             )
                             Text(
                                 modifier = Modifier.clickable {
-                                    onNavigate(ListTransactionDestination)
+                                    onNavigate(ListTransactionDestination())
                                 },
                                 text = stringResource(Res.string.see_more_transaction),
                                 style = MaterialTheme.typography.labelLarge,

@@ -58,9 +58,10 @@ object FinTrackNotificationHelper {
             data.forEach { (key, value) -> putExtra(key, value) }
         }
 
+        val notificationId = (System.currentTimeMillis() and 0x7FFFFFFF).toInt()
         val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            notificationId,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -76,7 +77,6 @@ object FinTrackNotificationHelper {
             .setContentIntent(pendingIntent)
             .build()
 
-        val notificationId = (System.currentTimeMillis() and 0x7FFFFFFF).toInt()
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 }
