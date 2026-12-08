@@ -107,6 +107,10 @@ kotlin {
 
             /* Kotlin Coroutines */
             implementation(libs.kotlinx.coroutines.play.services) // Use your project's coroutines version
+
+            /* Firebase */
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.messaging)
         }
 
         commonTest.dependencies {

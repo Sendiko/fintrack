@@ -22,4 +22,8 @@ interface PreferenceRepository {
 
     suspend fun clearSyncTimestamps()
 
+    suspend fun setFcmToken(token: String)
+
+    fun getFcmToken(): Flow<String>
+
 }

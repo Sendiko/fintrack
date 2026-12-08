@@ -3,6 +3,8 @@ package id.my.sendiko.fintrack.core.di
 import androidx.room.RoomDatabase
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getDatabaseBuilder
+import id.my.sendiko.fintrack.core.notification.AndroidPushNotificationService
+import id.my.sendiko.fintrack.core.notification.PushNotificationService
 import id.my.sendiko.fintrack.core.preferences.createDataStore
 import id.my.sendiko.fintrack.transaction.core.domain.OcrEngine
 import io.ktor.client.engine.HttpClientEngine
@@ -17,4 +19,5 @@ actual val platformModule: Module
         single<RoomDatabase.Builder<FinTrackDatabase>> { getDatabaseBuilder(androidContext()) }
         single { OcrEngine() }
         single<HttpClientEngine> { OkHttp.create() }
+        single<PushNotificationService> { AndroidPushNotificationService() }
     }

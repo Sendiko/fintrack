@@ -27,6 +27,7 @@ import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getRoomDatabase
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
+import id.my.sendiko.fintrack.core.notification.PushNotificationManager
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.preferences.PreferencesRepositoryImpl
 import id.my.sendiko.fintrack.core.sync.SyncManager
@@ -68,6 +69,7 @@ val sharedModule = module {
     single { HttpClientFactory.create(get(), get()) }
     single<ReceiptParser> { ReceiptParserImpl() }
     singleOf(::PreferencesRepositoryImpl).bind<PreferenceRepository>()
+    singleOf(::PushNotificationManager)
     singleOf(::SyncManager)
     singleOf(::SplashRepositoryImpl).bind<SplashRepository>()
     singleOf(::AuthRemoteDataSourceImpl).bind<AuthRemoteDataSource>()

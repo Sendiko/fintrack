@@ -16,6 +16,7 @@ class PreferencesRepositoryImpl(
     private val tokenKey = stringPreferencesKey("token")
     private val userIdKey = stringPreferencesKey("user_id")
     private val usernameKey = stringPreferencesKey("user_name")
+    private val fcmTokenKey = stringPreferencesKey("fcm_token")
 
     override suspend fun setToken(token: String) {
         dataStore.edit { prefs ->
@@ -69,6 +70,18 @@ class PreferencesRepositoryImpl(
         dataStore.edit { prefs ->
             val keysToRemove = prefs.asMap().keys.filter { it.name.startsWith("last_sync_") }
             keysToRemove.forEach { prefs.remove(it) }
+        }
+    }
+
+    override suspend fun setFcmToken(token: String) {
+        dataStore.edit { prefs ->
+            prefs[fcmTokenKey] = token
+        }
+    }
+
+    override fun getFcmToken(): Flow<String> {
+        return dataStore.data.map { prefs ->
+            prefs[fcmTokenKey] ?: ""
         }
     }
 
