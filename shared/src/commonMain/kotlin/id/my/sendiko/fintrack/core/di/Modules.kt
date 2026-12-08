@@ -28,6 +28,8 @@ import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getRoomDatabase
 import id.my.sendiko.fintrack.core.network.HttpClientFactory
 import id.my.sendiko.fintrack.core.notification.PushNotificationManager
+import id.my.sendiko.fintrack.core.notification.data.datasource.NotificationDataSource
+import id.my.sendiko.fintrack.core.notification.data.datasource.NotificationDataSourceImpl
 import id.my.sendiko.fintrack.core.preferences.PreferenceRepository
 import id.my.sendiko.fintrack.core.preferences.PreferencesRepositoryImpl
 import id.my.sendiko.fintrack.core.sync.SyncManager
@@ -70,6 +72,7 @@ val sharedModule = module {
     single<ReceiptParser> { ReceiptParserImpl() }
     singleOf(::PreferencesRepositoryImpl).bind<PreferenceRepository>()
     singleOf(::PushNotificationManager)
+    singleOf(::NotificationDataSourceImpl).bind<NotificationDataSource>()
     singleOf(::SyncManager)
     singleOf(::SplashRepositoryImpl).bind<SplashRepository>()
     singleOf(::AuthRemoteDataSourceImpl).bind<AuthRemoteDataSource>()
@@ -90,7 +93,7 @@ val sharedModule = module {
     factory { FormTransactionViewModel(get(), get(), get(), get(), get()) }
     factory { SplashViewModel(get()) }
     factory { RegisterViewModel(get()) }
-    factory { LoginViewModel(get()) }
+    factory { LoginViewModel(get(), get()) }
     factory { ChangePasswordViewModel(get()) }
     factory { DashboardViewModel(get()) }
     factory { ListCategoryViewModel(get()) }
