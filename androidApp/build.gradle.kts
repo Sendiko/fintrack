@@ -55,4 +55,10 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+
+    constraints {
+        implementation(libs.androidx.fragment) {
+            because("play-services-basement pulls androidx.fragment:1.1.0 on compile classpath, which fails InvalidFragmentVersionForActivityResult lint check")
+        }
+    }
 }
