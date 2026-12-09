@@ -12,5 +12,5 @@ data class GetBudgetResponse(
     val status: Int,
 
     @SerialName("budget")
-    val budgetsItem: BudgetsItem
+    val budgetsDto: BudgetsDto
 )

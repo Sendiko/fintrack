@@ -3,7 +3,9 @@ package id.my.sendiko.fintrack.core.di
 import androidx.room.RoomDatabase
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getDatabaseBuilder
+import id.my.sendiko.fintrack.core.notification.IosNotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.IosPushNotificationService
+import id.my.sendiko.fintrack.core.notification.NotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.PushNotificationService
 import id.my.sendiko.fintrack.core.preferences.createDataStore
 import id.my.sendiko.fintrack.transaction.core.domain.OcrEngine
@@ -19,4 +21,5 @@ actual val platformModule: Module
         single { OcrEngine() }
         single<HttpClientEngine> { Darwin.create() }
         single<PushNotificationService> { IosPushNotificationService() }
+        single<NotificationPermissionController> { IosNotificationPermissionController() }
     }

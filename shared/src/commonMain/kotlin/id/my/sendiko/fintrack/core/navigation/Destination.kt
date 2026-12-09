@@ -50,3 +50,6 @@ data object ListBudgetDestination
 
 @Serializable
 data class DetailBudgetDestination(val budgetId: String)
+
+@Serializable
+data object ProfileDestination

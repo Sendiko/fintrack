@@ -36,6 +36,11 @@ import id.my.sendiko.fintrack.core.sync.SyncManager
 import id.my.sendiko.fintrack.dashboard.data.DashboardRepositoryImpl
 import id.my.sendiko.fintrack.dashboard.domain.DashboardRepository
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
+import id.my.sendiko.fintrack.profile.data.ProfileRepositoryImpl
+import id.my.sendiko.fintrack.profile.data.datasource.ProfileDataSource
+import id.my.sendiko.fintrack.profile.data.datasource.ProfileDataSourceImpl
+import id.my.sendiko.fintrack.profile.domain.ProfileRepository
+import id.my.sendiko.fintrack.profile.presentation.ProfileViewModel
 import id.my.sendiko.fintrack.splash.data.SplashRepositoryImpl
 import id.my.sendiko.fintrack.splash.domain.SplashRepository
 import id.my.sendiko.fintrack.splash.presentation.SplashViewModel
@@ -80,6 +85,8 @@ val sharedModule = module {
     singleOf(::LoginRepositoryImpl).bind<LoginRepository>()
     singleOf(::ChangePasswordRepositoryImpl).bind<ChangePasswordRepository>()
     singleOf(::DashboardRepositoryImpl).bind<DashboardRepository>()
+    singleOf(::ProfileDataSourceImpl).bind<ProfileDataSource>()
+    singleOf(::ProfileRepositoryImpl).bind<ProfileRepository>()
     singleOf(::WalletDataSourceImpl).bind<WalletDataSource>()
     singleOf(::WalletRepositoryImpl).bind<WalletRepository>()
     singleOf(::CategoryDataSourceImpl).bind<CategoryDataSource>()
@@ -96,6 +103,7 @@ val sharedModule = module {
     factory { LoginViewModel(get(), get()) }
     factory { ChangePasswordViewModel(get()) }
     factory { DashboardViewModel(get()) }
+    factory { ProfileViewModel(get()) }
     factory { ListCategoryViewModel(get()) }
     factory { FormCategoryViewModel(get()) }
     factory { FormWalletViewModel(get()) }

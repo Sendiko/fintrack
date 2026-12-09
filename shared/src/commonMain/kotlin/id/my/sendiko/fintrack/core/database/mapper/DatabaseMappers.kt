@@ -1,6 +1,6 @@
 package id.my.sendiko.fintrack.core.database.mapper
 
-import id.my.sendiko.fintrack.budget.core.data.dto.BudgetsItem
+import id.my.sendiko.fintrack.budget.core.data.dto.BudgetsDto
 import id.my.sendiko.fintrack.budget.core.data.dto.SummaryItem
 import id.my.sendiko.fintrack.budget.core.domain.model.Budget
 import id.my.sendiko.fintrack.budget.core.domain.model.Summary
@@ -209,7 +209,7 @@ fun Budget.toEntity(): BudgetEntity = BudgetEntity(
     totalPercentageUsed = summary.totalPercentageUsed,
 )
 
-fun BudgetsItem.toEntity(): BudgetEntity = BudgetEntity(
+fun BudgetsDto.toEntity(): BudgetEntity = BudgetEntity(
     id = id,
     amount = amount,
     startDate = startDate,

@@ -15,10 +15,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import id.my.sendiko.fintrack.androidapp.notification.FinTrackNotificationHelper
 import id.my.sendiko.fintrack.core.App
+import id.my.sendiko.fintrack.core.notification.AndroidNotificationPermissionBridge
 import id.my.sendiko.fintrack.core.notification.PushNotificationManager
 import id.my.sendiko.fintrack.core.notification.domain.NotificationPayload
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionEvent
 import id.my.sendiko.fintrack.transaction.form.presentation.ReceiptViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -27,16 +29,20 @@ class MainActivity : ComponentActivity(), KoinComponent {
 
     private val receiptViewModel: ReceiptViewModel = get()
     private val pushNotificationManager: PushNotificationManager = get()
+    private var pendingPermissionResult: CompletableDeferred<Boolean>? = null
 
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { _ ->
+    ) { granted ->
+        pendingPermissionResult?.complete(granted)
+        pendingPermissionResult = null
         syncFcmToken()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AndroidNotificationPermissionBridge.requestPermission = ::requestNotificationPermissionSuspend
         FinTrackNotificationHelper.createNotificationChannel(this)
         askNotificationPermission()
         syncFcmToken()
@@ -47,9 +53,31 @@ class MainActivity : ComponentActivity(), KoinComponent {
         }
     }
 
+    override fun onDestroy() {
+        pendingPermissionResult?.complete(false)
+        pendingPermissionResult = null
+        AndroidNotificationPermissionBridge.requestPermission = null
+        super.onDestroy()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIncomingIntent(intent)
+    }
+
+    private suspend fun requestNotificationPermissionSuspend(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        val alreadyGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (alreadyGranted) return true
+
+        pendingPermissionResult?.complete(false)
+        val deferred = CompletableDeferred<Boolean>()
+        pendingPermissionResult = deferred
+        requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        return deferred.await()
     }
 
     private fun askNotificationPermission() {

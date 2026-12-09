@@ -214,5 +214,31 @@
     <string name="of_left">tersisa %1$s</string>
     <string name="days_left_text">%1$d Days Left</string>
 
+    <!--  Strings for Profile  -->
+    <string name="profile_title">Profile</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="total_net_worth_label">Total Net Worth</string>
+    <string name="active_wallets_label">Active Wallets</string>
+    <string name="active_wallets_count">%1$d Accounts</string>
+    <string name="finance_preferences">FINANCE PREFERENCES</string>
+    <string name="manage_categories">Manage Categories</string>
+    <string name="active_categories_count">%1$d active categories</string>
+    <string name="manage_wallets">Manage Wallets</string>
+    <string name="active_wallets_subtitle">%1$d active wallets</string>
+    <string name="manage_budgets">Manage Budgets</string>
+    <string name="active_budgets_count">%1$d active budgets</string>
+    <string name="notifications_section">NOTIFICATIONS</string>
+    <string name="notification_permission_title">Notification</string>
+    <string name="notification_permission_subtitle">Permission to send notification</string>
+    <string name="budget_limit_alerts_title">Budget Limit Alerts</string>
+    <string name="budget_limit_alerts_subtitle">Notify at 80% of daily allowance</string>
+    <string name="meal_time_reminder_title">Meal Time Reminder</string>
+    <string name="meal_time_reminder_subtitle">Reminder to track expenses</string>
+    <string name="monthly_analysis_reminder_title">Monthly Analysis Reminder</string>
+    <string name="monthly_analysis_reminder_subtitle">Reminder to review your analytics</string>
+    <string name="log_out">Log Out</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="profile_name_label">Name</string>
+    <string name="profile_name_hint">Enter your name</string>
 
 </resources>

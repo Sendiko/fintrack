@@ -6,12 +6,12 @@ import kotlinx.serialization.SerialName
 @Serializable
 data class GetBudgetsResponse(
 
-	@SerialName("budgets")
-	val budgets: List<BudgetsItem>,
+    @SerialName("budgets")
+	val budgets: List<BudgetsDto>,
 
-	@SerialName("message")
+    @SerialName("message")
 	val message: String,
 
-	@SerialName("status")
+    @SerialName("status")
 	val status: Int
 )

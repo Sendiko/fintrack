@@ -3,7 +3,9 @@ package id.my.sendiko.fintrack.core.di
 import androidx.room.RoomDatabase
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getDatabaseBuilder
+import id.my.sendiko.fintrack.core.notification.AndroidNotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.AndroidPushNotificationService
+import id.my.sendiko.fintrack.core.notification.NotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.PushNotificationService
 import id.my.sendiko.fintrack.core.preferences.createDataStore
 import id.my.sendiko.fintrack.transaction.core.domain.OcrEngine
@@ -20,4 +22,5 @@ actual val platformModule: Module
         single { OcrEngine() }
         single<HttpClientEngine> { OkHttp.create() }
         single<PushNotificationService> { AndroidPushNotificationService() }
+        single<NotificationPermissionController> { AndroidNotificationPermissionController(androidContext()) }
     }

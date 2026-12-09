@@ -51,10 +51,13 @@ import id.my.sendiko.fintrack.core.navigation.ListCategoryDestination
 import id.my.sendiko.fintrack.core.navigation.ListTransactionDestination
 import id.my.sendiko.fintrack.core.navigation.ListWalletDestination
 import id.my.sendiko.fintrack.core.navigation.LoginDestination
+import id.my.sendiko.fintrack.core.navigation.ProfileDestination
 import id.my.sendiko.fintrack.core.navigation.RegisterDestination
 import id.my.sendiko.fintrack.core.navigation.SplashDestination
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardScreen
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
+import id.my.sendiko.fintrack.profile.presentation.ProfileScreen
+import id.my.sendiko.fintrack.profile.presentation.ProfileViewModel
 import id.my.sendiko.fintrack.splash.presentation.SplashScreen
 import id.my.sendiko.fintrack.splash.presentation.SplashViewModel
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
@@ -218,6 +221,26 @@ fun App() {
                                 }
                             } else {
                                 navController.navigate(destination)
+                            }
+                        },
+                    )
+                }
+                composable<ProfileDestination> {
+                    val viewModel = koinViewModel<ProfileViewModel>()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+
+                    ProfileScreen(
+                        state = state,
+                        onEvent = viewModel::onEvent,
+                        onNavigate = { destination ->
+                            when (destination) {
+                                is DashboardDestination -> navController.navigateUp()
+                                is SplashDestination -> {
+                                    navController.navigate(SplashDestination) {
+                                        popUpTo(0)
+                                    }
+                                }
+                                else -> navController.navigate(destination)
                             }
                         },
                     )

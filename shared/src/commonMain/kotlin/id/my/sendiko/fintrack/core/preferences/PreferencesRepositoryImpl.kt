@@ -2,6 +2,7 @@ package id.my.sendiko.fintrack.core.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -17,6 +18,7 @@ class PreferencesRepositoryImpl(
     private val userIdKey = stringPreferencesKey("user_id")
     private val usernameKey = stringPreferencesKey("user_name")
     private val fcmTokenKey = stringPreferencesKey("fcm_token")
+    private val budgetAlertEnabledKey = booleanPreferencesKey("budget_alert_enabled")
 
     override suspend fun setToken(token: String) {
         dataStore.edit { prefs ->
@@ -82,6 +84,18 @@ class PreferencesRepositoryImpl(
     override fun getFcmToken(): Flow<String> {
         return dataStore.data.map { prefs ->
             prefs[fcmTokenKey] ?: ""
+        }
+    }
+
+    override suspend fun setBudgetAlertEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[budgetAlertEnabledKey] = enabled
+        }
+    }
+
+    override fun getBudgetAlertEnabled(): Flow<Boolean> {
+        return dataStore.data.map { prefs ->
+            prefs[budgetAlertEnabledKey] ?: false
         }
     }
 

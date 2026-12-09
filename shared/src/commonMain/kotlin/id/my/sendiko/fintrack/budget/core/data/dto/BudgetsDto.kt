@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 
 @Serializable
-data class BudgetsItem(
+data class BudgetsDto(
 
 	@SerialName("summary")
 	val summaryItem: SummaryItem,

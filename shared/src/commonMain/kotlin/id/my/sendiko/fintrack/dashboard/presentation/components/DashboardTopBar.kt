@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,8 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.greeting
-import fintrack.composeapp.generated.resources.notifications
-import id.my.sendiko.fintrack.core.navigation.ListCategoryDestination
+import fintrack.composeapp.generated.resources.profile_title
+import id.my.sendiko.fintrack.core.navigation.ProfileDestination
 import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import org.jetbrains.compose.resources.stringResource
@@ -51,9 +51,9 @@ fun DashboardTopBar(
             )
         }
         RoundedIconButton(
-            icon = Icons.Default.Category,
-            onClick = { onNavigate(ListCategoryDestination) },
-            contentDescription = stringResource(Res.string.notifications)
+            icon = Icons.Outlined.Person,
+            onClick = { onNavigate(ProfileDestination) },
+            contentDescription = stringResource(Res.string.profile_title)
         )
     }
 }

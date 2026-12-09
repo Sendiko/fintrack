@@ -77,10 +77,10 @@ class BudgetRepositoryImpl(
 
         return when (val response = remoteDataSource.getBudget(id)) {
             is Result.Success -> {
-                val entity = response.data.budgetsItem.toEntity()
+                val entity = response.data.budgetsDto.toEntity()
                 budgetDao.upsertBudget(entity)
                 if (entity.isActive) {
-                    budgetDao.upsertTodaySummary(response.data.budgetsItem.summaryItem.toTodaySummaryEntity())
+                    budgetDao.upsertTodaySummary(response.data.budgetsDto.summaryItem.toTodaySummaryEntity())
                 }
                 Result.Success(entity.toDomain())
             }

@@ -26,4 +26,8 @@ interface PreferenceRepository {
 
     fun getFcmToken(): Flow<String>
 
+    suspend fun setBudgetAlertEnabled(enabled: Boolean)
+
+    fun getBudgetAlertEnabled(): Flow<Boolean>
+
 }
