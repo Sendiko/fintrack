@@ -79,8 +79,9 @@ class BudgetRepositoryImpl(
             is Result.Success -> {
                 val entity = response.data.budgetsDto.toEntity()
                 budgetDao.upsertBudget(entity)
-                if (entity.isActive) {
-                    budgetDao.upsertTodaySummary(response.data.budgetsDto.summaryItem.toTodaySummaryEntity())
+                val summary = response.data.budgetsDto.summaryItem
+                if (entity.isActive && summary != null) {
+                    budgetDao.upsertTodaySummary(summary.toTodaySummaryEntity())
                 }
                 Result.Success(entity.toDomain())
             }
@@ -127,8 +128,9 @@ class BudgetRepositoryImpl(
             is Result.Success -> {
                 val entity = response.data.budget.toEntity()
                 budgetDao.upsertBudget(entity)
-                if (entity.isActive) {
-                    budgetDao.upsertTodaySummary(response.data.budget.summaryItem.toTodaySummaryEntity())
+                val summary = response.data.budget.summaryItem
+                if (entity.isActive && summary != null) {
+                    budgetDao.upsertTodaySummary(summary.toTodaySummaryEntity())
                 }
                 Result.Success(entity.toDomain())
             }

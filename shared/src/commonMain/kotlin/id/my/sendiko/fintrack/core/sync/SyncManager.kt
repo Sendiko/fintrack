@@ -218,8 +218,8 @@ class SyncManager(
                     val budgets = response.data.budgets.map { it.toEntity() }
                     budgetDao.replaceSyncedBudgets(budgets)
                     val activeSummary = response.data.budgets
-                        .firstOrNull { it.summaryItem.isActive }
-                        ?.summaryItem
+                        .mapNotNull { it.summaryItem }
+                        .firstOrNull { it.isActive }
                     if (activeSummary != null) {
                         budgetDao.upsertTodaySummary(activeSummary.toTodaySummaryEntity())
                         markSynced(KEY_TODAY_BUDGET)
@@ -450,8 +450,9 @@ class SyncManager(
                         val serverBudget = response.data.budget.toEntity()
                         budgetDao.deleteBudgetById(op.entityId)
                         budgetDao.upsertBudget(serverBudget)
-                        if (response.data.budget.summaryItem.isActive) {
-                            budgetDao.upsertTodaySummary(response.data.budget.summaryItem.toTodaySummaryEntity())
+                        val summary = response.data.budget.summaryItem
+                        if (summary != null && summary.isActive) {
+                            budgetDao.upsertTodaySummary(summary.toTodaySummaryEntity())
                         }
                         Result.Success(Unit)
                     }

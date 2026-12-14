@@ -1,16 +1,10 @@
 package id.my.sendiko.fintrack.core
 
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,10 +56,8 @@ import id.my.sendiko.fintrack.splash.presentation.SplashScreen
 import id.my.sendiko.fintrack.splash.presentation.SplashViewModel
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
-import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionEvent
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionScreen
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionViewModel
-import id.my.sendiko.fintrack.transaction.form.presentation.ReceiptViewModel
 import id.my.sendiko.fintrack.transaction.list.presentation.ListTransactionScreen
 import id.my.sendiko.fintrack.transaction.list.presentation.ListTransactionViewModel
 import id.my.sendiko.fintrack.wallet.form.presentation.FormWalletScreen
@@ -80,31 +72,35 @@ import org.koin.compose.viewmodel.koinViewModel
 @Preview
 fun App() {
     FinTrackTheme {
-
-        val receiptViewModel: ReceiptViewModel = koinInject()
-        val receiptState by receiptViewModel.state.collectAsStateWithLifecycle()
-
         val dashboardViewModel = koinViewModel<DashboardViewModel>()
 
         val navController = rememberNavController()
 
         val preferenceRepository = koinInject<PreferenceRepository>()
         val pushNotificationManager = koinInject<PushNotificationManager>()
-        val token by preferenceRepository.getToken().collectAsStateWithLifecycle(initialValue = "")
+        val token by preferenceRepository.getToken().collectAsStateWithLifecycle(initialValue = null)
         val pendingNotification by pushNotificationManager.pendingNotification.collectAsStateWithLifecycle()
         val currentBackStackEntry by navController.currentBackStackEntryAsState()
 
         LaunchedEffect(token) {
-            if (token.isBlank()) {
-                navController.navigate(SplashDestination) {
-                    popUpTo(0)
+            val currentToken = token ?: return@LaunchedEffect
+            if (currentToken.isBlank()) {
+                val currentDestination = navController.currentDestination
+                val isAuthOrSplash = currentDestination?.hasRoute<SplashDestination>() == true ||
+                    currentDestination?.hasRoute<LoginDestination>() == true ||
+                    currentDestination?.hasRoute<RegisterDestination>() == true ||
+                    currentDestination?.hasRoute<ChangePasswordDestination>() == true
+                if (!isAuthOrSplash) {
+                    navController.navigate(SplashDestination) {
+                        popUpTo(0)
+                    }
                 }
             }
         }
 
         LaunchedEffect(pendingNotification, currentBackStackEntry, token) {
             val payload = pendingNotification ?: return@LaunchedEffect
-            if (token.isBlank()) return@LaunchedEffect
+            if (token.isNullOrBlank()) return@LaunchedEffect
 
             val currentDestination = currentBackStackEntry?.destination ?: return@LaunchedEffect
             val isAuthOrSplash = currentDestination.hasRoute<SplashDestination>() ||
@@ -137,8 +133,7 @@ fun App() {
             pushNotificationManager.consumePendingNotification()
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            NavHost(
+        NavHost(
                 navController = navController,
                 startDestination = SplashDestination,
                 enterTransition = {
@@ -171,9 +166,9 @@ fun App() {
                     val state by viewModel.state.collectAsStateWithLifecycle()
                     SplashScreen(
                         state = state,
-                        onNavigate = {
-                            navController.navigate(it) {
-                                popUpTo(it) { inclusive = true }
+                        onNavigate = { destination ->
+                            navController.navigate(destination) {
+                                popUpTo<SplashDestination> { inclusive = true }
                             }
                         }
                     )
@@ -195,7 +190,15 @@ fun App() {
                     LoginScreen(
                         state = state,
                         onEvent = viewModel::onEvent,
-                        onNavigate = { navController.navigate(it) }
+                        onNavigate = { destination ->
+                            if (destination is DashboardDestination) {
+                                navController.navigate(destination) {
+                                    popUpTo<LoginDestination> { inclusive = true }
+                                }
+                            } else {
+                                navController.navigate(destination)
+                            }
+                        }
                     )
                 }
                 composable<ChangePasswordDestination> {
@@ -217,7 +220,7 @@ fun App() {
                         onNavigate = { destination ->
                             if (destination is SplashDestination) {
                                 navController.navigate(SplashDestination) {
-                                    popUpTo(SplashDestination) { inclusive = true }
+                                    popUpTo(0)
                                 }
                             } else {
                                 navController.navigate(destination)
@@ -372,20 +375,5 @@ fun App() {
                     )
                 }
             }
-            AnimatedVisibility(
-                visible = receiptState.reviewReceipt,
-                enter = slideInVertically(),
-                exit = slideOutVertically()
-            ) {
-                FormTransactionScreen(
-                    state = receiptState,
-                    onEvent = receiptViewModel::onEvent,
-                    onNavigateBack = {
-                        receiptViewModel.onEvent(FormTransactionEvent.HideOverlay)
-                    }
-                )
-            }
-        }
-
     }
 }

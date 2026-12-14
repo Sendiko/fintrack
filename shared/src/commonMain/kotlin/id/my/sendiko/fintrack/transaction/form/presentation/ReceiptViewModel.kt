@@ -32,6 +32,7 @@ import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.seconds
 
+@Deprecated("Replaced by ShareReceiptActivity using FormTransactionViewModel.")
 class ReceiptViewModel(
     private val repository: TransactionRepository,
     private val walletRepository: WalletRepository,

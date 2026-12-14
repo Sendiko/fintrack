@@ -18,8 +18,6 @@ import id.my.sendiko.fintrack.core.App
 import id.my.sendiko.fintrack.core.notification.AndroidNotificationPermissionBridge
 import id.my.sendiko.fintrack.core.notification.PushNotificationManager
 import id.my.sendiko.fintrack.core.notification.domain.NotificationPayload
-import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionEvent
-import id.my.sendiko.fintrack.transaction.form.presentation.ReceiptViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -27,7 +25,6 @@ import org.koin.core.component.get
 
 class MainActivity : ComponentActivity(), KoinComponent {
 
-    private val receiptViewModel: ReceiptViewModel = get()
     private val pushNotificationManager: PushNotificationManager = get()
     private var pendingPermissionResult: CompletableDeferred<Boolean>? = null
 
@@ -106,16 +103,6 @@ class MainActivity : ComponentActivity(), KoinComponent {
             val handled = pushNotificationManager.handleNotificationPayload(notificationData)
             if (handled != null) {
                 clearNotificationExtras(intent)
-            }
-        }
-
-        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
-            val uri = intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
-            uri?.let { targetUri ->
-                contentResolver.openInputStream(targetUri)?.use { inputStream ->
-                    val imageBytes = inputStream.readBytes()
-                    receiptViewModel.onEvent(FormTransactionEvent.ProcessSharedImage(imageBytes))
-                }
             }
         }
     }

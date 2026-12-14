@@ -1,6 +1,7 @@
 package id.my.sendiko.fintrack.core.notification
 
 import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
@@ -35,7 +36,8 @@ class IosNotificationPermissionController : NotificationPermissionController {
 
             UNAuthorizationStatusNotDetermined -> {
                 val granted = requestAuthorization()
-                if (granted) {
+                // TODO(ios-signing): Remove simulator guard once a paid Apple Developer account with APNs is configured.
+                if (granted && !isRunningOnSimulator()) {
                     dispatch_async(dispatch_get_main_queue()) {
                         UIApplication.sharedApplication.registerForRemoteNotifications()
                     }
@@ -86,5 +88,9 @@ class IosNotificationPermissionController : NotificationPermissionController {
                     }
                 }
         }
+    }
+
+    private fun isRunningOnSimulator(): Boolean {
+        return NSProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != null
     }
 }

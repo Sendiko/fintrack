@@ -51,7 +51,6 @@ import id.my.sendiko.fintrack.transaction.core.data.datasource.TransactionDataSo
 import id.my.sendiko.fintrack.transaction.core.domain.ReceiptParser
 import id.my.sendiko.fintrack.transaction.core.domain.TransactionRepository
 import id.my.sendiko.fintrack.transaction.form.presentation.FormTransactionViewModel
-import id.my.sendiko.fintrack.transaction.form.presentation.ReceiptViewModel
 import id.my.sendiko.fintrack.transaction.list.presentation.ListTransactionViewModel
 import id.my.sendiko.fintrack.wallet.core.data.WalletRepositoryImpl
 import id.my.sendiko.fintrack.wallet.core.data.datasource.WalletDataSource
@@ -95,7 +94,6 @@ val sharedModule = module {
     singleOf(::TransactionRepositoryImpl).bind<TransactionRepository>()
     singleOf(::BudgetRemoteDataSourceImpl).bind<BudgetRemoteDataSource>()
     singleOf(::BudgetRepositoryImpl).bind<BudgetRepository>()
-    single { ReceiptViewModel(get(), get(), get(), get(), get()) }
 
     factory { FormTransactionViewModel(get(), get(), get(), get(), get()) }
     factory { SplashViewModel(get()) }

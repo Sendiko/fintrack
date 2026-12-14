@@ -24,7 +24,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             options: [.alert, .badge, .sound]
         ) { _, _ in }
 
+        // TODO(ios-signing): Remove simulator workaround once a paid Apple Developer account with APNs is configured.
+        #if targetEnvironment(simulator)
+        let simulatorId = UIDevice.current.identifierForVendor?.uuidString ?? "local"
+        IosPushNotificationBridge.shared.onNewToken(token: "ios-simulator-dev-token-\(simulatorId)")
+        #else
         application.registerForRemoteNotifications()
+        #endif
 
         #if canImport(FirebaseMessaging)
         Messaging.messaging().delegate = self
@@ -46,6 +52,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         #if canImport(FirebaseMessaging)
         Messaging.messaging().apnsToken = deviceToken
         #endif
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: Swift.Error
+    ) {
+        print("APNs registration skipped/failed (expected without paid Apple Developer account): \(error.localizedDescription)")
     }
 
     func userNotificationCenter(

@@ -19,6 +19,7 @@ import id.my.sendiko.fintrack.transaction.core.domain.TransactionRepository
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
 import id.my.sendiko.fintrack.wallet.core.domain.Wallet
 import id.my.sendiko.fintrack.wallet.core.domain.WalletRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -42,6 +44,10 @@ class FormTransactionViewModel(
 ) : ViewModel() {
 
     private var isInitialized = false
+    private var lastProcessedImageHash: Int? = null
+    private var isSyncingData = false
+    private var isProcessingReceipt = false
+    private var isSubmitting = false
     private val _userId = repository.getUserId()
     private val _wallets = walletRepository.observeWallets()
     private val _categories = categoryRepository.observeCategories()
@@ -119,18 +125,29 @@ class FormTransactionViewModel(
     }
 
     private fun handleImageProcessing(imageBytes: ByteArray) {
+        val imageHash = imageBytes.contentHashCode()
+        if (lastProcessedImageHash == imageHash) return
+        lastProcessedImageHash = imageHash
+
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, reviewReceipt = true) }
+            isProcessingReceipt = true
+            updateLoadingState()
+            try {
+                val parsedReceipt = withContext(Dispatchers.Default) {
+                    val extractedText = ocrEngine.extractTextFromImage(imageBytes)
+                    parser.parse(extractedText)
+                }
 
-            val extractedText = ocrEngine.extractTextFromImage(imageBytes)
-            val parsedReceipt = parser.parse(extractedText)
-
-            _state.update {
-                it.copy(
-                    isLoading = false,
-                    amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
-                    merchant = parsedReceipt.receiver,
-                )
+                _state.update {
+                    it.copy(
+                        selectedType = TransactionType.EXPENSE,
+                        amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
+                        merchant = parsedReceipt.receiver,
+                    )
+                }
+            } finally {
+                isProcessingReceipt = false
+                updateLoadingState()
             }
         }
     }
@@ -139,7 +156,8 @@ class FormTransactionViewModel(
         viewModelScope.launch {
             val transactionId = _state.value.transactionId
             if (transactionId.isBlank()) return@launch
-            setLoading(true)
+            isSubmitting = true
+            updateLoadingState()
             dismissDialog()
             repository.deleteTransaction(transactionId)
                 .onSuccess { result ->
@@ -148,7 +166,8 @@ class FormTransactionViewModel(
                 .onError { error ->
                     _state.update { it.copy(isError = true, message = error.asUiText().asString()) }
                 }
-            setLoading(false)
+            isSubmitting = false
+            updateLoadingState()
             clearState()
         }
     }
@@ -187,7 +206,8 @@ class FormTransactionViewModel(
 
     private suspend fun clearState() {
         delay(3.seconds)
-        setLoading(false)
+        isSubmitting = false
+        updateLoadingState()
         if (_state.value.reviewReceipt) {
             _state.update { it.copy(reviewReceipt = false) }
         }
@@ -199,8 +219,8 @@ class FormTransactionViewModel(
         }
     }
 
-    private fun setLoading(loading: Boolean) {
-        _state.update { it.copy(isLoading = loading) }
+    private fun updateLoadingState() {
+        _state.update { it.copy(isLoading = isSyncingData || isProcessingReceipt || isSubmitting) }
     }
 
     private fun loadData() {
@@ -234,31 +254,36 @@ class FormTransactionViewModel(
 
             val needsInitialSync = state.value.wallets.isEmpty() || state.value.categories.isEmpty()
             if (needsInitialSync) {
-                setLoading(true)
+                isSyncingData = true
+                updateLoadingState()
             }
-            walletRepository.syncWallets(force = false)
-                .onError { error ->
-                    if (state.value.wallets.isEmpty()) {
-                        _state.update {
-                            it.copy(
-                                isError = true,
-                                message = error.asUiText().asString()
-                            )
+            try {
+                walletRepository.syncWallets(force = false)
+                    .onError { error ->
+                        if (state.value.wallets.isEmpty()) {
+                            _state.update {
+                                it.copy(
+                                    isError = true,
+                                    message = error.asUiText().asString()
+                                )
+                            }
                         }
                     }
-                }
-            categoryRepository.syncCategories(force = false)
-                .onError { error ->
-                    if (state.value.categories.isEmpty()) {
-                        _state.update {
-                            it.copy(
-                                isError = true,
-                                message = error.asUiText().asString()
-                            )
+                categoryRepository.syncCategories(force = false)
+                    .onError { error ->
+                        if (state.value.categories.isEmpty()) {
+                            _state.update {
+                                it.copy(
+                                    isError = true,
+                                    message = error.asUiText().asString()
+                                )
+                            }
                         }
                     }
-                }
-            setLoading(false)
+            } finally {
+                isSyncingData = false
+                updateLoadingState()
+            }
         }
     }
 
@@ -320,7 +345,8 @@ class FormTransactionViewModel(
                 return@launch
             }
             val userId = state.value.userId.ifBlank { repository.getUserId().first() }
-            setLoading(true)
+            isSubmitting = true
+            updateLoadingState()
             if (current.transactionId.isBlank()) {
                 repository.postTransaction(
                     userId = userId,
