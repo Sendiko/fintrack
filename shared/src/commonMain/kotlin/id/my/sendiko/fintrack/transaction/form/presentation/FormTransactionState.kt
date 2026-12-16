@@ -30,6 +30,7 @@ data class FormTransactionState(
     val merchant: String = "",
     val description: String = "",
     val amount: Double = 0.0,
+    val rawOcrText: String = "",
     val transactionDate: LocalDateTime = Clock.System.now()
         .toLocalDateTime(TimeZone.currentSystemDefault()),
 )

@@ -10,15 +10,15 @@ import androidx.compose.ui.platform.LocalClipboard
 import kotlinx.coroutines.launch
 
 @Composable
-actual fun rememberClipboardCopy(): (String) -> Unit {
+actual fun rememberClipboardCopy(label: String): (String) -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    return remember(clipboard, scope) {
+    return remember(clipboard, scope, label) {
         { text ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
                 scope.launch {
                     clipboard.setClipEntry(
-                        ClipEntry(ClipData.newPlainText("wallet_number", text)),
+                        ClipEntry(ClipData.newPlainText(label, text)),
                     )
                 }
             }

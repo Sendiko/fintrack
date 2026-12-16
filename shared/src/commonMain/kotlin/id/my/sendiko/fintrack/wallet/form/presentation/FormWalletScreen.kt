@@ -282,7 +282,7 @@ fun FormWalletScreen(
                                         DropdownMenu(
                                             modifier = Modifier.fillMaxWidth(),
                                             items = state.walletTypeList,
-                                            onChosen = { onEvent(FormWalletEvent.OnTypeChanged(it.name)) },
+                                            onChosen = { onEvent(FormWalletEvent.OnTypeChanged(it.name.lowercase().replace("_" ,"-"))) },
                                             hint = stringResource(Res.string.wallet_type_hint)
                                         )
                                     }

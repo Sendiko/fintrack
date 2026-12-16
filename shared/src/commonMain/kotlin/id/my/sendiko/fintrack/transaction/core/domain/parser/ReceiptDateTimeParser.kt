@@ -18,6 +18,10 @@ object ReceiptDateTimeParser {
     private val TIME_REGEX = Regex(
         """\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?\b""",
     )
+    private val DOT_TIME_WITH_ZONE_REGEX = Regex(
+        """\b([01]?\d|2[0-3])\.([0-5]\d)\s*(?:WIB|WITA|WIT)\b""",
+        RegexOption.IGNORE_CASE,
+    )
 
     private val MONTH_MAP = mapOf(
         "jan" to 1, "januari" to 1, "january" to 1,
@@ -88,10 +92,10 @@ object ReceiptDateTimeParser {
     }
 
     private fun parseTime(text: String): LocalTime? {
-        val match = TIME_REGEX.find(text) ?: return null
+        val match = TIME_REGEX.find(text) ?: DOT_TIME_WITH_ZONE_REGEX.find(text) ?: return null
         val hour = match.groupValues[1].toIntOrNull() ?: return null
         val minute = match.groupValues[2].toIntOrNull() ?: return null
-        val second = match.groupValues[3].toIntOrNull() ?: 0
+        val second = match.groupValues.getOrNull(3)?.toIntOrNull() ?: 0
         return runCatching { LocalTime(hour, minute, second) }.getOrNull()
     }
 }

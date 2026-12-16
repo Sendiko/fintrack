@@ -23,6 +23,7 @@ fun ShareReceiptApp(
     imageBytes: ByteArray?,
     isPreparingImage: Boolean,
     onNavigateBack: () -> Unit,
+    onOcrTextCopied: () -> Unit = {},
 ) {
     FinTrackTheme {
         if (isPreparingImage) {
@@ -60,6 +61,7 @@ fun ShareReceiptApp(
             state = state,
             onEvent = viewModel::onEvent,
             onNavigateBack = onNavigateBack,
+            onOcrTextCopied = onOcrTextCopied,
         )
     }
 }

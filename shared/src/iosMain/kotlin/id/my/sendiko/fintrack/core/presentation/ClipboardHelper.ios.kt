@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import platform.UIKit.UIPasteboard
 
 @Composable
-actual fun rememberClipboardCopy(): (String) -> Unit {
+actual fun rememberClipboardCopy(label: String): (String) -> Unit {
     return remember {
         { text ->
             UIPasteboard.generalPasteboard.string = text

@@ -40,6 +40,13 @@ class ShareReceiptActivity : ComponentActivity(), KoinComponent {
                 imageBytes = imageBytes,
                 isPreparingImage = isPreparingImage,
                 onNavigateBack = { finish() },
+                onOcrTextCopied = {
+                    Toast.makeText(
+                        this,
+                        "Raw OCR text copied to clipboard",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
             )
         }
     }

@@ -17,6 +17,7 @@ import id.my.sendiko.fintrack.transaction.core.domain.OcrEngine
 import id.my.sendiko.fintrack.transaction.core.domain.ReceiptParser
 import id.my.sendiko.fintrack.transaction.core.domain.TransactionRepository
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
+import id.my.sendiko.fintrack.transaction.core.domain.parser.ReceiptDateTimeParser
 import id.my.sendiko.fintrack.wallet.core.domain.Wallet
 import id.my.sendiko.fintrack.wallet.core.domain.WalletRepository
 import kotlinx.coroutines.Dispatchers
@@ -133,9 +134,9 @@ class FormTransactionViewModel(
             isProcessingReceipt = true
             updateLoadingState()
             try {
-                val parsedReceipt = withContext(Dispatchers.Default) {
+                val (extractedText, parsedReceipt) = withContext(Dispatchers.Default) {
                     val extractedText = ocrEngine.extractTextFromImage(imageBytes)
-                    parser.parse(extractedText)
+                    extractedText to parser.parse(extractedText)
                 }
 
                 _state.update {
@@ -143,6 +144,11 @@ class FormTransactionViewModel(
                         selectedType = TransactionType.EXPENSE,
                         amount = parsedReceipt.amount.toDoubleOrNull() ?: 0.0,
                         merchant = parsedReceipt.receiver,
+                        rawOcrText = extractedText,
+                        transactionDate = ReceiptDateTimeParser.parseOrFallback(
+                            rawDate = parsedReceipt.date,
+                            fallback = it.transactionDate,
+                        ),
                     )
                 }
             } finally {

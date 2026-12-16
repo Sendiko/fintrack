@@ -12,5 +12,9 @@ enum class WalletType(name: String) {
                     it.name.replace("_", "-").equals(raw, ignoreCase = true)
             } ?: CARD
         }
+
+        fun toRaw(name: WalletType) : String {
+            return name.name.lowercase().replace("_" ,"-")
+        }
     }
 }

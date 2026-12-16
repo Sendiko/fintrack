@@ -294,4 +294,228 @@ class GopayParserTest {
             ReceiptDateTimeParser.parseOrFallback("Unknown Date", fallback),
         )
     }
+
+    @Test
+    fun parsesRealMlKitIndomaretRawOcr() {
+        val rawText = """
+            Rincian transaksi
+            Status
+            Waktu
+            Tanggal
+            Metode pembayaran
+            ID transaksi
+            Order ID
+            Acquirer Name
+            Merchant Name
+            Merchant PAN
+            Merchant Location
+            Terminal ID
+            Customer PAN
+            Anda menyimpan 49
+            Jumlah
+            Rp49.100
+            Total
+            gopay
+            Indomaret
+            Download on the
+            App Store
+            Selesai
+            Jago 3
+            O920261216102512Gx...
+            17:26
+            F7Z42612161726260102
+            transfer 100x/bulan!
+            16 Des 2026
+            JAKARTA UTARA
+            GET IT ON
+            gopay
+            9360091402441O6860
+            Google Play
+            Indomaret
+            9360091410041379462
+            AO1
+            Dikirim dari app GoPay. Dapetin gratis
+            Rp49.100
+            Aplikasi ringan buat kebutuhan finansialmu.
+            Rp49.100
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("49100", result.amount)
+        assertEquals("Indomaret", result.receiver)
+        assertEquals("16 Des 2026 17:26", result.date)
+    }
+
+    @Test
+    fun parsesRealMlKitGofoodRawOcr() {
+        val rawText = """
+            Rincian transaksi
+            Status
+            JL. Raya Bojongsoang No. 68, Bojongsoang, Bandung
+            Waktu
+            Metode pembayaran
+            Martabak Legit Group, Bojongsoang
+            Tanggal
+            ID transaksi
+            Rp45.999
+            Jumlah
+            gopay
+            ID Transaksi Gojek
+            Total
+            transfer 100x/bulan!
+            Download on the
+            App Store
+            Selesai
+            Jago 3
+            1320261215130504M3...
+            GET IT ON
+            20:33
+            15 Des 2026
+            Dikirim dari app GoPay. Dapetin gratis
+            Google Play
+            F-3466313672
+            Aplikasi ringan buat kebutuhan finansialmu.
+            Rp45.999
+            Rp45.999
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("45999", result.amount)
+        assertEquals("Martabak Legit Group, Bojongsoang", result.receiver)
+        assertEquals("15 Des 2026 20:33", result.date)
+    }
+
+    @Test
+    fun parsesRealMlKitTokopediaRawOcr() {
+        val rawText = """
+            Rincian transaksi
+            Status
+            Waktu
+            Metode pembayaran
+            Tanggal
+            ID transaksi
+            Order ID
+            Jumlah
+            Rp464.300
+            Total
+            gopay
+            Tokopedia
+            transfer 100x/bulan!
+            Download on the
+            App Store
+            Selesai
+            Jago 3
+            A120261213092221vdS...
+            GET IT ON
+            16:22
+            13 Des 2026
+            Dikirim dari app GoPay. Dapetin gratis
+            Google Play
+            2630611826
+            Aplikasi ringan buat kebutuhan finansialmu.
+            Rp464.300
+            Rp464.300
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("464300", result.amount)
+        assertEquals("Tokopedia", result.receiver)
+        assertEquals("13 Des 2026 16:22", result.date)
+    }
+
+    @Test
+    fun parsesRealMlKitTransferRawOcr() {
+        val rawText = """
+            Rincian transaksi
+            Status
+            Ditransfer ke Muhammad Rizky Sendiko
+            Waktu
+            Metode pembayaran
+            Tanggal
+            ID transaksi
+            Jumlah
+            Total
+            gopay
+            Rpl6.000
+            Jago 100808450435
+            Tabungan by Jago &
+            transfer 100x/bulan!
+            Download on the
+            App Store
+            Selesai
+            1020261204060711TXt..
+            13:07
+            Dikirim dari app GoPay. Dapetin gratis
+            GET IT ON
+            04 Des 2026
+            Google Play
+            Aplikasi ringan buat kebutuhan finansialmu.
+            Rp16.000
+            Rp16.000
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("16000", result.amount)
+        assertEquals("Muhammad Rizky Sendiko", result.receiver)
+        assertEquals("04 Des 2026 13:07", result.date)
+    }
+
+    @Test
+    fun parsesRealMlKitGorideRawOcr() {
+        val rawText = """
+            Rincian transaksi
+            Status
+            Waktu
+            Metode pembayaran
+            Tanggal
+            ID transaksi
+            ID transaksi Gojek
+            Lokasi jemput
+            Lokasi tujuan
+            Jumlah
+            GoRide CEPAAAT
+            Total
+            gopay
+            Rpl3.500
+            Download on the
+            App Store
+            Selesai
+            Jago
+            9:26
+            1120261113021508DG3...
+            RB-4704138-27040494
+            13 Nov 2026
+            Bumi Cikoneng Indah B.
+            GET IT ON
+            School of Applied Scien..
+            Google Play
+            Dikirim dari app GoPay. Dapetin gratis
+            transfer 100x/bulan!
+            Aplikasi ringan buat kebutuhan finansialmu.
+            Rpl3.500
+            Rp13.500
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("13500", result.amount)
+        assertEquals("GoRide CEPAAAT", result.receiver)
+        assertEquals("13 Nov 2026 9:26", result.date)
+    }
+
+    @Test
+    fun parsesAmountWhenAllRpOccurrencesHaveLInsteadOfOne() {
+        val rawText = """
+            Rincian transaksi
+            gopay
+            Rpl3.500
+            GoRide CEPAAAT
+            Waktu
+            9:26
+            Tanggal
+            13 Nov 2026
+        """.trimIndent()
+
+        val result = parser.parse(rawText)
+        assertEquals("13500", result.amount)
+    }
 }

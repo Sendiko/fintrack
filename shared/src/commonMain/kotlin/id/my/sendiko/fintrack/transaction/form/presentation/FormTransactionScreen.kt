@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -77,6 +78,7 @@ import id.my.sendiko.fintrack.core.presentation.NotificationBox
 import id.my.sendiko.fintrack.core.presentation.buttons.PrimaryButton
 import id.my.sendiko.fintrack.core.presentation.buttons.RoundedIconButton
 import id.my.sendiko.fintrack.core.presentation.icon.CategoryIcon
+import id.my.sendiko.fintrack.core.presentation.rememberClipboardCopy
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.greenApproved
@@ -106,8 +108,10 @@ fun FormTransactionScreen(
     state: FormTransactionState,
     onEvent: (FormTransactionEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    onOcrTextCopied: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
+    val copyOcrText = rememberClipboardCopy(label = "ocr_raw_text")
 
     LaunchedEffect(true) {
         onEvent(FormTransactionEvent.LoadData)
@@ -388,11 +392,23 @@ fun FormTransactionScreen(
                             onNavigateBack()
                         },
                         actions = {
-                            RoundedIconButton(
-                                icon = Icons.Outlined.Delete,
-                                onClick = { onEvent(FormTransactionEvent.ShowDeleteDialog) },
-                                contentDescription = stringResource(Res.string.delete_transaction_body)
-                            )
+                            if (state.rawOcrText.isNotBlank()) {
+                                RoundedIconButton(
+                                    icon = Icons.Outlined.ContentCopy,
+                                    onClick = {
+                                        copyOcrText(state.rawOcrText)
+                                        onOcrTextCopied()
+                                    },
+                                    contentDescription = "Copy raw OCR text"
+                                )
+                            }
+                            if (state.transactionId.isNotBlank()) {
+                                RoundedIconButton(
+                                    icon = Icons.Outlined.Delete,
+                                    onClick = { onEvent(FormTransactionEvent.ShowDeleteDialog) },
+                                    contentDescription = stringResource(Res.string.delete_transaction_body)
+                                )
+                            }
                         }
                     )
                 },

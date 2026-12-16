@@ -22,17 +22,6 @@ class GopayParser : ReceiptStrategy {
         val detailStartIndex = lines.indexOfFirst {
             it.contains("Rincian transaksi", ignoreCase = true)
         }
-        val headerLines = if (detailStartIndex != -1) {
-            lines.subList(0, detailStartIndex)
-        } else {
-            val fallbackBoundary = lines.indexOfFirst {
-                it.equals("Status", ignoreCase = true) ||
-                    it.equals("Metode pembayaran", ignoreCase = true) ||
-                    it.equals("Waktu", ignoreCase = true) ||
-                    it.equals("Tanggal", ignoreCase = true)
-            }
-            if (fallbackBoundary != -1) lines.subList(0, fallbackBoundary) else lines
-        }
         val detailLines = if (detailStartIndex != -1) {
             lines.subList(detailStartIndex, lines.size)
         } else {
@@ -40,7 +29,7 @@ class GopayParser : ReceiptStrategy {
         }
 
         val amount = parseAmount(rawText)
-        val receiver = parseReceiver(headerLines, detailLines)
+        val receiver = parseReceiver(lines)
         val time = parseTime(detailLines)
         val date = parseDate(detailLines)
 
@@ -54,8 +43,16 @@ class GopayParser : ReceiptStrategy {
     private fun parseAmount(rawText: String): String {
         return RP_AMOUNT_REGEX.findAll(rawText)
             .mapNotNull { match ->
-                val rawNumber = match.groupValues[1].trimEnd('.', ',')
-                val withoutDecimals = rawNumber.replace(DECIMAL_CENTS_REGEX, "")
+                val rawToken = match.groupValues[1]
+                if (!rawToken.any { it.isDigit() }) return@mapNotNull null
+
+                val normalizedToken = rawToken
+                    .replace('l', '1')
+                    .replace('I', '1')
+                    .replace('O', '0')
+                    .replace('o', '0')
+                    .trimEnd('.', ',')
+                val withoutDecimals = normalizedToken.replace(DECIMAL_CENTS_REGEX, "")
                 val digitsOnly = withoutDecimals.replace(NON_DIGIT_REGEX, "")
                 digitsOnly.toLongOrNull()
             }
@@ -64,125 +61,112 @@ class GopayParser : ReceiptStrategy {
             ?: ""
     }
 
-    private fun parseReceiver(
-        headerLines: List<String>,
-        detailLines: List<String>,
-    ): String {
-        val topAmountIndex = headerLines.indexOfFirst { RP_AMOUNT_REGEX.containsMatchIn(it) }
-        val candidatePool = if (topAmountIndex != -1) {
-            headerLines.drop(topAmountIndex + 1)
-        } else {
-            headerLines
-        }
-
-        for (line in candidatePool) {
-            val cleaned = cleanReceiverCandidate(line)
-            if (cleaned.isNotBlank()) {
-                return cleaned
+    private fun parseReceiver(lines: List<String>): String {
+        // 1. Explicit transfer recipient ("Ditransfer ke ...") anywhere in the OCR output
+        for (i in lines.indices) {
+            val line = lines[i]
+            if (TRANSFER_PREFIX_REGEX.containsMatchIn(line)) {
+                val stripped = line.replaceFirst(TRANSFER_PREFIX_REGEX, "").trim()
+                if (stripped.isNotBlank() && isValidMerchantLine(stripped, isTransferTarget = true)) {
+                    return stripped
+                }
+                val nextLine = lines.getOrNull(i + 1)?.trim().orEmpty()
+                if (nextLine.isNotBlank() && isValidMerchantLine(nextLine, isTransferTarget = true)) {
+                    return nextLine
+                }
             }
         }
 
-        return parseQrisMerchantName(detailLines)
-    }
+        // 2. Score all remaining non-scaffolding lines across the OCR output
+        val isQrisReceipt = lines.any {
+            it.equals("Merchant Location", ignoreCase = true) ||
+                it.equals("Merchant PAN", ignoreCase = true)
+        }
+        val frequencyMap = lines.groupingBy { it.lowercase() }.eachCount()
 
-    private fun cleanReceiverCandidate(line: String): String {
-        val trimmed = line.trim()
-        if (trimmed.isBlank()) return ""
+        var bestCandidate = ""
+        var bestScore = Int.MIN_VALUE
 
-        val isTransferLine = TRANSFER_PREFIX_REGEX.containsMatchIn(trimmed)
-        val normalized = trimmed.replaceFirst(TRANSFER_PREFIX_REGEX, "").trim()
-        if (isTransferLine && normalized.isBlank()) {
-            return ""
+        for (i in lines.indices) {
+            val line = lines[i]
+            if (!isValidMerchantLine(line)) continue
+
+            var score = 0
+
+            val previousLine = lines.getOrNull(i - 1)?.trim().orEmpty()
+            if (previousLine.equals("gopay", ignoreCase = true) ||
+                previousLine.equals("Merchant Name", ignoreCase = true) ||
+                RP_AMOUNT_REGEX.containsMatchIn(previousLine)
+            ) {
+                score += 4
+            }
+
+            val occurrences = frequencyMap[line.lowercase()] ?: 1
+            if (occurrences > 1) {
+                score += (occurrences - 1) * 2
+            }
+
+            if (isQrisReceipt) {
+                val hasLetters = line.any { it.isLetter() }
+                val isAllCaps = hasLetters && line == line.uppercase()
+                if (isAllCaps) {
+                    score += if (QRIS_LOCATION_HINT_REGEX.containsMatchIn(line)) -5 else -1
+                } else if (line.any { it.isLowerCase() }) {
+                    score += 2
+                }
+            }
+
+            if (TRUNCATED_LOCATION_REGEX.containsMatchIn(line)) {
+                score -= 2
+            }
+
+            if (score > bestScore) {
+                bestScore = score
+                bestCandidate = line
+            }
         }
 
-        if (!isValidMerchantLine(normalized, isTransferTarget = isTransferLine)) {
-            return ""
-        }
-
-        return normalized
+        return bestCandidate
     }
 
     private fun isValidMerchantLine(
         text: String,
         isTransferTarget: Boolean = false,
     ): Boolean {
-        if (text.count { it.isLetter() } < 2) return false
-        if (RP_AMOUNT_REGEX.containsMatchIn(text)) return false
+        val trimmed = text.trim()
+        val letters = trimmed.filter { it.isLetter() }
+        if (letters.length < 2) return false
+        if (letters.length <= 2 && letters.lowercase().toSet().size <= 1) return false
+        if (RP_AMOUNT_REGEX.containsMatchIn(trimmed)) return false
 
-        val lower = text.lowercase()
-        if (lower == "gopay" || lower == "qris") return false
+        val normalizedLabel = trimmed.trimEnd(':').lowercase()
+        if (normalizedLabel in EXACT_LABELS) return false
+        if (normalizedLabel in EXACT_VALUES) return false
+        if (normalizedLabel == "gopay" || normalizedLabel == "qris") return false
 
-        val uiBoilerplate = listOf(
-            "rincian transaksi",
-            "status",
-            "selesai",
-            "metode pembayaran",
-            "anda menyimpan",
-            "anda hemat",
-            "chat dengan cs",
-            "dikirim dari app gopay",
-            "aplikasi ringan",
-            "harga tercantum",
-            "download on the",
-            "get it on",
-            "biaya admin",
-        )
-        if (uiBoilerplate.any { lower.contains(it) }) return false
+        if (BOILERPLATE_SUBSTRINGS.any { normalizedLabel.contains(it) }) return false
+        if (PAYMENT_METHOD_REGEX.matches(trimmed)) return false
+
+        if (extractDate(trimmed) != null && NAMED_DATE_REGEX.matches(trimmed)) return false
+        if (STRICT_TIME_REGEX.matches(trimmed) || STANDALONE_DOT_TIME_REGEX.matches(trimmed)) {
+            return false
+        }
 
         if (!isTransferTarget) {
-            if (ADDRESS_PREFIX_REGEX.containsMatchIn(text)) return false
-            if (LONG_ACCOUNT_DIGITS_REGEX.containsMatchIn(text)) return false
+            if (ADDRESS_PREFIX_REGEX.containsMatchIn(trimmed)) return false
+            if (LONG_ACCOUNT_DIGITS_REGEX.containsMatchIn(trimmed)) return false
+            if (isReceiptIdOrCode(trimmed)) return false
         }
 
         return true
     }
 
-    private fun parseQrisMerchantName(detailLines: List<String>): String {
-        val labelBlock = mutableListOf<String>()
-        var inQrisBlock = false
-
-        for (i in detailLines.indices) {
-            val line = detailLines[i]
-            if (line.contains("Merchant Name", ignoreCase = true)) {
-                val sameLine = line.replaceFirst(
-                    Regex(""".*?Merchant Name\s*:?\s*""", RegexOption.IGNORE_CASE),
-                    ""
-                ).trim()
-                if (sameLine.isNotBlank() && !isQrisLabel(sameLine) && isValidMerchantLine(sameLine)) {
-                    return sameLine
-                }
-
-                val nextLine = detailLines.getOrNull(i + 1)?.trim().orEmpty()
-                if (nextLine.isNotBlank() && !isQrisLabel(nextLine) && isValidMerchantLine(nextLine)) {
-                    return nextLine
-                }
-            }
-
-            if (isQrisLabel(line)) {
-                inQrisBlock = true
-                labelBlock.add(line)
-            } else if (inQrisBlock) {
-                val merchantLabelIndex = labelBlock.indexOfFirst {
-                    it.equals("Merchant Name", ignoreCase = true)
-                }
-                if (merchantLabelIndex != -1) {
-                    val valueCandidate = detailLines.getOrNull(i + merchantLabelIndex)?.trim().orEmpty()
-                    if (valueCandidate.isNotBlank() &&
-                        !isQrisLabel(valueCandidate) &&
-                        isValidMerchantLine(valueCandidate)
-                    ) {
-                        return valueCandidate
-                    }
-                }
-                break
-            }
-        }
-
-        return ""
-    }
-
-    private fun isQrisLabel(line: String): Boolean {
-        return QRIS_LABELS.any { line.equals(it, ignoreCase = true) }
+    private fun isReceiptIdOrCode(text: String): Boolean {
+        if (text.contains(' ')) return false
+        val digitCount = text.count { it.isDigit() }
+        if (digitCount >= 4) return true
+        if (text.length <= 4 && digitCount >= 1) return true
+        return false
     }
 
     private fun parseTime(detailLines: List<String>): String {
@@ -256,30 +240,85 @@ class GopayParser : ReceiptStrategy {
     }
 
     private companion object {
-        val RP_AMOUNT_REGEX = Regex("""\bRp\.?\s*([\d.,]+)""", RegexOption.IGNORE_CASE)
+        val RP_AMOUNT_REGEX = Regex("""\bRp\.?\s*([0-9lIoO.,]+)""", RegexOption.IGNORE_CASE)
         val DECIMAL_CENTS_REGEX = Regex("""[.,]\d{2}$""")
         val NON_DIGIT_REGEX = Regex("""\D""")
         val TRANSFER_PREFIX_REGEX = Regex(
             """^(?:Ditransfer|Transfer|Dikirim|Dibayar|Pembayaran)\s+ke\b\s*:?\s*""",
             RegexOption.IGNORE_CASE,
         )
-        val ADDRESS_PREFIX_REGEX = Regex("""^(?:Jl\.?|Jalan)\s+""", RegexOption.IGNORE_CASE)
+        val ADDRESS_PREFIX_REGEX = Regex(
+            """^(?:Jl\.?|Jalan|Gg\.?|Gang|Komp\.?|Perum\.?)\s+""",
+            RegexOption.IGNORE_CASE,
+        )
         val LONG_ACCOUNT_DIGITS_REGEX = Regex("""\d{6,}""")
         val STRICT_TIME_REGEX = Regex("""\b([01]?\d|2[0-3]):([0-5]\d)\b""")
         val LENIENT_TIME_REGEX = Regex("""\b([01]?\d|2[0-3])[:.]([0-5]\d)\b""")
-        val STANDALONE_DOT_TIME_REGEX = Regex("""^([01]?\d|2[0-3])\.([0-5]\d)(?:\s*WIB|WITA|WIT)?$""", RegexOption.IGNORE_CASE)
+        val STANDALONE_DOT_TIME_REGEX = Regex(
+            """^([01]?\d|2[0-3])\.([0-5]\d)(?:\s*WIB|WITA|WIT)?$""",
+            RegexOption.IGNORE_CASE,
+        )
         val NAMED_DATE_REGEX = Regex(
             """\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Ags|Aug|Sep|Okt|Oct|Nov|Des|Dec)[a-z]*\s+\d{4}\b""",
             RegexOption.IGNORE_CASE,
         )
         val NUMERIC_DATE_REGEX = Regex("""\b\d{1,2}[-/]\d{1,2}[-/]\d{4}\b""")
-        val QRIS_LABELS = listOf(
-            "Acquirer Name",
-            "Merchant Name",
-            "Merchant Location",
-            "Merchant PAN",
-            "Terminal ID",
-            "Customer PAN",
+        val PAYMENT_METHOD_REGEX = Regex(
+            """^(?:Tabungan\s+by\s+Jago|Kantong\s+Jago|Jago|GoPay(?:\s+Later|\s+Tabungan)?|BCA|BRI|BNI|Mandiri|BSI|CIMB(?:\s+Niaga)?|Permata|OVO|DANA|ShopeePay|LinkAja)(?:\s+(?:[&+\d]|[^A-Za-z0-9\s])+)?$""",
+            RegexOption.IGNORE_CASE,
+        )
+        val QRIS_LOCATION_HINT_REGEX = Regex(
+            """\b(?:JAKARTA|BANDUNG|SURABAYA|MEDAN|SEMARANG|YOGYAKARTA|MAKASSAR|BEKASI|DEPOK|TANGERANG|BOGOR|KOTA|KAB\.?)\b""",
+        )
+        val TRUNCATED_LOCATION_REGEX = Regex("""\.{1,3}$""")
+
+        val EXACT_LABELS = setOf(
+            "rincian transaksi",
+            "status",
+            "waktu",
+            "tanggal",
+            "metode pembayaran",
+            "id transaksi",
+            "order id",
+            "id transaksi gojek",
+            "acquirer name",
+            "merchant name",
+            "merchant location",
+            "merchant pan",
+            "terminal id",
+            "customer pan",
+            "lokasi jemput",
+            "lokasi tujuan",
+            "jumlah",
+            "biaya admin",
+            "total",
+        )
+
+        val EXACT_VALUES = setOf(
+            "selesai",
+            "berhasil",
+            "pending",
+            "gagal",
+            "diproses",
+            "gratis",
+            "gratis!",
+        )
+
+        val BOILERPLATE_SUBSTRINGS = listOf(
+            "anda menyimpan",
+            "anda hemat",
+            "chat dengan cs",
+            "dikirim dari app gopay",
+            "dapetin gratis",
+            "transfer 100x/bulan",
+            "aplikasi ringan",
+            "kebutuhan finansialmu",
+            "harga tercantum",
+            "sudah termasuk ppn",
+            "download on the",
+            "app store",
+            "get it on",
+            "google play",
         )
     }
 }
