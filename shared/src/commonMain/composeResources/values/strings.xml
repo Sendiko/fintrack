@@ -122,6 +122,13 @@
     <string name="wallet_action_delete">Hapus</string>
     <string name="wallet_number_copied">Nomor dompet disalin.</string>
     <string name="wallet_options_desc">Opsi dompet</string>
+    <string name="wallet_consolidated_liquidity">Consolidated Liquidity</string>
+    <string name="wallet_total_balance_label">Total Balance</string>
+    <string name="wallet_monthly_change">%1$s this mo</string>
+    <string name="wallet_asset_distribution">Asset\nDistribution</string>
+    <string name="wallet_asset_distribution_summary">%1$s Bank • %2$s E-Wallet • %3$s Other</string>
+    <string name="wallet_toggle_balance_visibility">Toggle balance visibility</string>
+    <string name="wallet_hidden_balance">Rp ••••••••</string>
 
     <!--  Strings for Create Transaction  -->
     <string name="create_income_title">Catat Pemasukan</string>

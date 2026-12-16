@@ -75,7 +75,7 @@ fun EditableWalletCard(
     val copyToClipboard = rememberClipboardCopy()
     var menuExpanded by remember { mutableStateOf(value = false) }
 
-    val walletType = wallet.toWalletType()
+    val walletType = WalletType.fromRaw(wallet.type)
     val hasNumber = wallet.number.isNotBlank()
     val maskedNumber = remember(wallet.number, walletType) {
         formatMaskedWalletNumber(
@@ -261,13 +261,6 @@ fun EditableWalletCard(
             }
         }
     }
-}
-
-private fun Wallet.toWalletType(): WalletType {
-    return WalletType.entries.find {
-        it.name.equals(type, ignoreCase = true) ||
-            it.name.replace("_", "-").equals(type, ignoreCase = true)
-    } ?: CARD
 }
 
 private fun WalletType.badgeIcon(): ImageVector = when (this) {

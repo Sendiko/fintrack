@@ -49,6 +49,7 @@ import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import id.my.sendiko.fintrack.wallet.form.presentation.components.FormWalletTopBar
 import id.my.sendiko.fintrack.wallet.list.presentation.components.EditableWalletCard
+import id.my.sendiko.fintrack.wallet.list.presentation.components.WalletLiquidityCard
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
@@ -170,6 +171,19 @@ fun ListWalletScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        item(key = "wallet_liquidity_summary") {
+                            WalletLiquidityCard(
+                                totalBalance = state.totalBalance,
+                                balanceVisible = state.balanceVisible,
+                                monthlyChangePercentage = state.monthlyChangePercentage,
+                                assetAllocation = state.assetAllocation,
+                                onToggleBalanceVisibility = {
+                                    onEvent(
+                                        ListWalletEvent.OnBalanceViewChanged(!state.balanceVisible),
+                                    )
+                                },
+                            )
+                        }
                         items(state.wallets, key = { it.id }) { wallet ->
                             EditableWalletCard(
                                 wallet = wallet,
