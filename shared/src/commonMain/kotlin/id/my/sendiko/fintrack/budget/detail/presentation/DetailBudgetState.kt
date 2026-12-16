@@ -9,4 +9,8 @@ data class DetailBudgetState(
     val isRefreshing: Boolean = false,
     val budget: Budget? = null,
     val budgetId: String = "",
+    val limitAmount: Double = 0.0,
+    val remainingPercentage: Int = 100,
+    val dailyRemainingPercentage: Int = 100,
+    val showDailyBreakdown: Boolean = false,
 )

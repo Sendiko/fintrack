@@ -19,7 +19,26 @@ class ListBudgetViewModel(
     private val _budgets = budgetRepository.observeBudgets()
     private val _state = MutableStateFlow(ListBudgetState(isLoading = false))
     val state = combine(_state, _budgets) { state, budgets ->
-        state.copy(budgets = budgets)
+        val (activeBudgets, pastBudgets) = budgets.partition { it.summary.isActive }
+        val summaryBudgets = activeBudgets.ifEmpty { budgets }
+        val totalLimit = summaryBudgets.sumOf { budget ->
+            if (budget.summary.totalAmount > 0) {
+                budget.summary.totalAmount.toDouble()
+            } else {
+                budget.amount.toDouble()
+            }
+        }
+        val totalSpent = summaryBudgets.sumOf { it.summary.spent.toDouble() }
+        val totalRemaining = summaryBudgets.sumOf { it.summary.remainingAmount.toDouble() }
+
+        state.copy(
+            budgets = budgets,
+            activeBudgets = activeBudgets,
+            pastBudgets = pastBudgets,
+            totalLimit = totalLimit,
+            totalSpent = totalSpent,
+            totalRemaining = totalRemaining,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListBudgetState(isLoading = false))
 
     init {

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.budget_created
 import id.my.sendiko.fintrack.budget.core.domain.BudgetRepository
+import id.my.sendiko.fintrack.budget.core.presentation.util.parseLocalDateOrNull
+import id.my.sendiko.fintrack.budget.form.presentation.components.BudgetDurationPreset
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -17,10 +19,22 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class FormBudgetViewModel(
     private val budgetRepository: BudgetRepository,
-    private val walletRepository: WalletRepository
+    private val walletRepository: WalletRepository,
 ) : ViewModel() {
 
     private val _wallets = walletRepository.observeWallets()
@@ -37,7 +51,11 @@ class FormBudgetViewModel(
             is FormBudgetEvent.OnEndDatePickerClicked -> showEndDatePicker(event.visible)
             is FormBudgetEvent.OnStartDateConfirmed -> onStartDateConfirmed(event.date)
             is FormBudgetEvent.OnEndDateConfirmed -> onEndDateConfirmed(event.date)
+            is FormBudgetEvent.OnStartDateMillisSelected -> onStartDateMillisSelected(event.millis)
+            is FormBudgetEvent.OnEndDateMillisSelected -> onEndDateMillisSelected(event.millis)
+            is FormBudgetEvent.OnDurationPresetSelected -> onDurationPresetSelected(event.preset)
             is FormBudgetEvent.OnAmountChanged -> onAmountChanged(event.amount)
+            is FormBudgetEvent.OnAmountValueChanged -> onAmountValueChanged(event.amount)
             is FormBudgetEvent.OnNumberPressed -> handleNumberPress(event.number)
             FormBudgetEvent.OnBackspace -> handleBackspace()
             FormBudgetEvent.OnSave -> onSave()
@@ -74,32 +92,91 @@ class FormBudgetViewModel(
     }
 
     private fun onStartDateConfirmed(date: String) {
-        _state.update { it.copy(startDate = date) }
+        _state.update { current ->
+            updateDateState(current.copy(startDate = date))
+        }
     }
 
     private fun onEndDateConfirmed(date: String) {
-        _state.update { it.copy(endDate = date) }
+        _state.update { current ->
+            updateDateState(current.copy(endDate = date))
+        }
+    }
+
+    private fun onStartDateMillisSelected(millis: Long) {
+        val date = formatMillisToDate(millis)
+        _state.update { current ->
+            updateDateState(
+                current.copy(
+                    startDate = date,
+                    isStartDatePickerOpen = false,
+                ),
+            )
+        }
+    }
+
+    private fun onEndDateMillisSelected(millis: Long) {
+        val date = formatMillisToDate(millis)
+        _state.update { current ->
+            updateDateState(
+                current.copy(
+                    endDate = date,
+                    isEndDatePickerOpen = false,
+                ),
+            )
+        }
+    }
+
+    private fun onDurationPresetSelected(preset: BudgetDurationPreset) {
+        val today = Clock.System.now()
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+        val (start, end) = preset.toDateRange(today)
+        _state.update { current ->
+            updateDateState(
+                current.copy(
+                    startDate = start.toString(),
+                    endDate = end.toString(),
+                ),
+            )
+        }
     }
 
     private fun onAmountChanged(amount: String) {
-        _state.update { it.copy(amount = amount) }
+        _state.update {
+            it.copy(
+                amount = amount,
+                amountValue = amount.toDoubleOrNull() ?: 0.0,
+            )
+        }
+    }
+
+    private fun onAmountValueChanged(amount: Double) {
+        val formatted = if (amount <= 0.0) "0.0" else amount.toLong().toString()
+        _state.update {
+            it.copy(
+                amount = formatted,
+                amountValue = amount.coerceAtLeast(0.0),
+            )
+        }
     }
 
     private fun handleNumberPress(number: String) {
-        if (_state.value.amount == "0.0") {
-            _state.update { it.copy(amount = number) }
+        val updated = if (_state.value.amount == "0.0") {
+            number
         } else {
-            _state.update { it.copy(amount = it.amount + number) }
+            _state.value.amount + number
         }
+        onAmountChanged(updated)
     }
 
     private fun handleBackspace() {
-        if (state.value.amount != "0.0") {
-            val newAmount = state.value.amount.dropLast(1)
-            _state.update { it.copy(amount = newAmount.ifEmpty { "0.0" }) }
+        val updated = if (state.value.amount != "0.0") {
+            state.value.amount.dropLast(1).ifEmpty { "0.0" }
         } else {
-            _state.update { it.copy(amount = "0.0") }
+            "0.0"
         }
+        onAmountChanged(updated)
     }
 
     private fun onSave() = viewModelScope.launch {
@@ -109,21 +186,74 @@ class FormBudgetViewModel(
                 amount = state.value.amount.toDoubleOrNull()?.toInt() ?: 0,
                 startDate = state.value.startDate,
                 endDate = state.value.endDate,
-                walletId = state.value.selectedWallet!!.id
+                walletId = state.value.selectedWallet!!.id,
             )
                 .onSuccess {
-                    _state.update { it.copy(
-                        isSuccess = true,
-                        message = UiText.CmpStringResource(Res.string.budget_created)
-                    ) }
+                    _state.update {
+                        it.copy(
+                            isSuccess = true,
+                            message = UiText.CmpStringResource(Res.string.budget_created),
+                        )
+                    }
                 }
                 .onError { error ->
-                    _state.update { it.copy(
-                        message = error.asUiText()
-                    ) }
+                    _state.update {
+                        it.copy(message = error.asUiText())
+                    }
                 }
         }
         setLoading(false)
     }
 
+    private fun updateDateState(state: FormBudgetState): FormBudgetState {
+        val start = state.startDate.parseLocalDateOrNull()
+        val end = state.endDate.parseLocalDateOrNull()
+        val durationDays = if ((start != null) && (end != null)) {
+            (start.daysUntil(end) + 1).takeIf { it > 0 }
+        } else {
+            null
+        }
+        val today = Clock.System.now()
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+        val selectedPreset = if ((start != null) && (end != null)) {
+            BudgetDurationPreset.entries.firstOrNull { preset ->
+                val (presetStart, presetEnd) = preset.toDateRange(today)
+                (start == presetStart) && (end == presetEnd)
+            }
+        } else {
+            null
+        }
+        return state.copy(
+            startDateMillis = start?.toEpochMillis(),
+            endDateMillis = end?.toEpochMillis(),
+            durationDays = durationDays,
+            selectedPreset = selectedPreset,
+        )
+    }
+
+    private fun BudgetDurationPreset.toDateRange(today: LocalDate): Pair<LocalDate, LocalDate> {
+        return when (this) {
+            BudgetDurationPreset.SEVEN_DAYS -> today to (today + DatePeriod(days = 6))
+            BudgetDurationPreset.FOURTEEN_DAYS -> today to (today + DatePeriod(days = 13))
+            BudgetDurationPreset.THIRTY_DAYS -> today to (today + DatePeriod(days = 29))
+            BudgetDurationPreset.THIS_MONTH -> {
+                val firstDay = LocalDate(today.year, today.month, 1)
+                val lastDay = firstDay + DatePeriod(months = 1) - DatePeriod(days = 1)
+                firstDay to lastDay
+            }
+        }
+    }
+
+    private fun LocalDate.toEpochMillis(): Long {
+        return LocalDateTime(
+            date = this,
+            time = LocalTime(0, 0),
+        ).toInstant(TimeZone.UTC).toEpochMilliseconds()
+    }
+
+    private fun formatMillisToDate(millis: Long): String {
+        val instant = Instant.fromEpochMilliseconds(millis)
+        return instant.toLocalDateTime(TimeZone.UTC).date.toString()
+    }
 }

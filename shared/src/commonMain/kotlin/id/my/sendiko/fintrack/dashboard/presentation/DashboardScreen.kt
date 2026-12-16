@@ -100,7 +100,7 @@ fun DashboardScreen(
                     }
                     item {
                         TotalNetWorthCard(
-                            totalNetWorth = state.wallets.sumOf { it.amount },
+                            totalNetWorth = state.totalBalance,
                             onIncomeClick = {
                                 onNavigate(FormTransactionDestination(type = TransactionType.INCOME.name))
                             },
@@ -178,7 +178,10 @@ fun DashboardScreen(
                     }
                     item {
                         if (state.summary != null) {
-                            TodayBudgetCard(summary = state.summary)
+                            TodayBudgetCard(
+                                summary = state.summary,
+                                onClick = { onNavigate(ListBudgetDestination) },
+                            )
                             return@item
                         }
                         Text(

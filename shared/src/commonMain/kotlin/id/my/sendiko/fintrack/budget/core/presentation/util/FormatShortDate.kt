@@ -7,7 +7,7 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 
 fun String.formatDate(): String {
-    val parsedDate = LocalDate.parse(this)
+    val parsedDate = parseLocalDateOrNull() ?: return this
     val formatter = LocalDate.Format {
         this@Format.day(padding = Padding.ZERO)
         char(' ')
@@ -16,4 +16,10 @@ fun String.formatDate(): String {
         yearTwoDigits(baseYear = 2000)
     }
     return parsedDate.format(formatter)
+}
+
+fun String.parseLocalDateOrNull(): LocalDate? {
+    val normalized = trim().take(10)
+    if (normalized.isEmpty()) return null
+    return runCatching { LocalDate.parse(normalized) }.getOrNull()
 }

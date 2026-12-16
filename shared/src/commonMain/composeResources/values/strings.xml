@@ -213,6 +213,32 @@
     <string name="of_limit">dari %1$s</string>
     <string name="of_left">tersisa %1$s</string>
     <string name="days_left_text">%1$d Days Left</string>
+    <string name="budget_limit_label">Batas Anggaran</string>
+    <string name="budget_period_label">Periode Anggaran</string>
+    <string name="budget_active_section">Anggaran Aktif</string>
+    <string name="budget_history_section">Riwayat Anggaran</string>
+    <string name="budget_summary_title">Ringkasan Anggaran</string>
+    <string name="budget_active_count">%1$d Aktif</string>
+    <string name="budget_total_limit">Limit</string>
+    <string name="budget_total_spent">Terpakai</string>
+    <string name="budget_total_remaining">Tersisa</string>
+    <string name="budget_daily_allowance">Harian %1$s</string>
+    <string name="budget_daily_estimate">≈ %1$s / hari • %2$d hari</string>
+    <string name="budget_spent_summary">Terpakai %1$s</string>
+    <string name="duration_7_days">7 Hari</string>
+    <string name="duration_14_days">14 Hari</string>
+    <string name="duration_30_days">30 Hari</string>
+    <string name="duration_this_month">Bulan Ini</string>
+    <string name="select_date_placeholder">Pilih tanggal</string>
+    <string name="budget_detail_title">Detail Anggaran</string>
+    <string name="budget_period_section">Ringkasan Periode</string>
+    <string name="budget_daily_section">Rincian Hari Ini</string>
+    <string name="budget_daily_limit_label">Batas Harian</string>
+    <string name="budget_daily_spent_label">Terpakai</string>
+    <string name="budget_daily_remaining_label">Sisa</string>
+    <string name="budget_spent_today_summary">Terpakai hari ini %1$s</string>
+    <string name="budget_total_progress">Penggunaan Periode</string>
+    <string name="budget_not_found">Data anggaran tidak tersedia.</string>
 
     <!--  Strings for Profile  -->
     <string name="profile_title">Profile</string>

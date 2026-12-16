@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetailBudgetViewModel(
-    private val repository: BudgetRepository
+    private val repository: BudgetRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailBudgetState(isLoading = false))
@@ -35,12 +35,30 @@ class DetailBudgetViewModel(
         }
         repository.getBudget(budgetId, forceRefresh = forceRefresh)
             .onSuccess { result ->
-                _state.update { it.copy(budget = result) }
+                val limitAmount = if (result.summary.totalAmount > 0) {
+                    result.summary.totalAmount.toDouble()
+                } else {
+                    result.amount.toDouble()
+                }
+                val remainingPercentage = (100 - result.summary.totalPercentageUsed).coerceIn(0, 100)
+                val dailyRemainingPercentage = (100 - result.summary.dailyPercentageUsed).coerceIn(0, 100)
+                val showDailyBreakdown = result.summary.isActive ||
+                    (result.summary.todayBudget > 0.0) ||
+                    (result.summary.spentToday > 0)
+
+                _state.update {
+                    it.copy(
+                        budget = result,
+                        limitAmount = limitAmount,
+                        remainingPercentage = remainingPercentage,
+                        dailyRemainingPercentage = dailyRemainingPercentage,
+                        showDailyBreakdown = showDailyBreakdown,
+                    )
+                }
             }
             .onError { error ->
                 _state.update { it.copy(message = error.asUiText()) }
             }
         _state.update { it.copy(isLoading = false, isRefreshing = false) }
     }
-
 }
