@@ -117,6 +117,11 @@
     <!--  Strings for Wallet List  -->
     <string name="wallet_list_title">Dompet Anda</string>
     <string name="available_balance">Available: %1$s</string>
+    <string name="wallet_action_edit">Edit</string>
+    <string name="wallet_action_copy_number">Salin nomor</string>
+    <string name="wallet_action_delete">Hapus</string>
+    <string name="wallet_number_copied">Nomor dompet disalin.</string>
+    <string name="wallet_options_desc">Opsi dompet</string>
 
     <!--  Strings for Create Transaction  -->
     <string name="create_income_title">Catat Pemasukan</string>

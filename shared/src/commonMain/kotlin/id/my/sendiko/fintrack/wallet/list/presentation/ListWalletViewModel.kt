@@ -2,6 +2,8 @@ package id.my.sendiko.fintrack.wallet.list.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.wallet_number_copied
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class ListWalletViewModel(
     private val repository: WalletRepository
@@ -33,7 +36,20 @@ class ListWalletViewModel(
             is ListWalletEvent.OnShowDeleteDialog -> showDeleteDialog(event.walletId)
             ListWalletEvent.OnDismissDeleteDialog -> dismissDeleteDialog()
             ListWalletEvent.OnDelete -> deleteWallet()
+            ListWalletEvent.OnNumberCopied -> onNumberCopied()
+            ListWalletEvent.ClearMessage -> clearMessage()
         }
+    }
+
+    private fun onNumberCopied() {
+        viewModelScope.launch {
+            val copiedMessage = getString(Res.string.wallet_number_copied)
+            _state.update { it.copy(message = copiedMessage) }
+        }
+    }
+
+    private fun clearMessage() {
+        _state.update { it.copy(message = "") }
     }
 
     private fun setLoading(loading: Boolean) {

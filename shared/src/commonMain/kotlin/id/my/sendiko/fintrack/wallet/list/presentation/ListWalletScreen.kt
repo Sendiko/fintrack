@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,7 +49,9 @@ import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import id.my.sendiko.fintrack.wallet.form.presentation.components.FormWalletTopBar
 import id.my.sendiko.fintrack.wallet.list.presentation.components.EditableWalletCard
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,9 +60,15 @@ fun ListWalletScreen(
     onEvent: (ListWalletEvent) -> Unit,
     onNavigate: (Any?) -> Unit,
 ) {
-
-    LaunchedEffect(true) {
+    LaunchedEffect(Unit) {
         onEvent(ListWalletEvent.OnLoadData)
+    }
+
+    LaunchedEffect(state.message) {
+        if (state.message.isNotBlank()) {
+            delay(2.seconds)
+            onEvent(ListWalletEvent.ClearMessage)
+        }
     }
 
     if (state.showDeleteDialog) {
@@ -68,7 +77,7 @@ fun ListWalletScreen(
             content = {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(16.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -141,7 +150,7 @@ fun ListWalletScreen(
                         RoundedIconButton(
                             modifier = Modifier,
                             icon = Icons.Outlined.Add,
-                            onClick = { onNavigate(FormWalletDestination) },
+                            onClick = { onNavigate(FormWalletDestination()) },
                             contentDescription = stringResource(Res.string.create_wallet_title)
                         )
                     }
@@ -149,14 +158,17 @@ fun ListWalletScreen(
             },
         ) { paddingValues ->
             PullToRefreshBox(
-                modifier = Modifier.padding(paddingValues),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
                 isRefreshing = state.isLoading,
                 onRefresh = { onEvent(ListWalletEvent.OnRefresh) },
             ) {
                 if (state.wallets.isNotEmpty()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(state.wallets, key = { it.id }) { wallet ->
                             EditableWalletCard(
@@ -164,7 +176,12 @@ fun ListWalletScreen(
                                 onEdit = {
                                     onNavigate(FormWalletDestination(wallet.id))
                                 },
-                                onDelete = { onEvent(ListWalletEvent.OnShowDeleteDialog(wallet.id)) },
+                                onDelete = {
+                                    onEvent(ListWalletEvent.OnShowDeleteDialog(wallet.id))
+                                },
+                                onCopyNumber = {
+                                    onEvent(ListWalletEvent.OnNumberCopied)
+                                },
                             )
                         }
                     }
@@ -191,7 +208,6 @@ private fun ListWalletScreenPreview() {
         ListWalletScreen(
             state = ListWalletState(),
             onEvent = { },
-            onNavigate = { }
-        )
+        ) { }
     }
 }
