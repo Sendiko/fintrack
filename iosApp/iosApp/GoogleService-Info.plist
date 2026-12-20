@@ -3,9 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>919061215755-h7k3mg74uu82tonts2s9qmbfmvf1v1vf.apps.googleusercontent.com</string>
+	<string>919061215755-t32nmv8gakikm82f93r247sivnferur8.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.919061215755-h7k3mg74uu82tonts2s9qmbfmvf1v1vf</string>
+	<string>com.googleusercontent.apps.919061215755-t32nmv8gakikm82f93r247sivnferur8</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>919061215755-isif466h1forbhlh80cvhnli18qun8go.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyCXhUC4qOFqOCSyxNlsVcQhIgIEs0S9gQo</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>id.my.sendiko.fintrack</string>
+	<string>dev.sendiko.fintrack</string>
 	<key>PROJECT_ID</key>
 	<string>fintrack-37107</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:919061215755:ios:a76801e3feb37d4205a50e</string>
+	<string>1:919061215755:ios:df9c1f3f70df1f7605a50e</string>
 </dict>
 </plist>
