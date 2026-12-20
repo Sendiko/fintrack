@@ -11,7 +11,11 @@ import id.my.sendiko.fintrack.transaction.core.data.dto.PutTransactionResponse
 
 interface TransactionDataSource {
 
-    suspend fun getTransactions(): Result<GetTransactionsResponse, DataError.Remote>
+    suspend fun getTransactions(
+        startDate: String? = null,
+        endDate: String? = null,
+        type: List<String>? = null,
+    ): Result<GetTransactionsResponse, DataError.Remote>
 
     suspend fun getTransaction(id: String): Result<GetTransactionResponse, DataError.Remote>
 

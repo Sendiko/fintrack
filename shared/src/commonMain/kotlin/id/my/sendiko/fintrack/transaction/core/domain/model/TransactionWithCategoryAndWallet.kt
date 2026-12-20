@@ -15,5 +15,7 @@ data class TransactionWithCategoryAndWallet(
     val walletId: String,
     val createdAt: LocalDateTime,
     val category: Category,
-    val wallet: Wallet
+    val wallet: Wallet,
+    val isTransfer: Boolean = false,
+    val transferId: String? = null,
 )

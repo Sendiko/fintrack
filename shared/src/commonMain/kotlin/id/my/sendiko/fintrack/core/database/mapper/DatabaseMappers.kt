@@ -69,6 +69,7 @@ fun CategoryEntity.toDomain(): Category = Category(
     icon = icon,
     color = colorHex.toComposeColor(),
     description = description,
+    budget = budget,
 )
 
 fun CategoryEntity.toDomainWithTransactions(
@@ -88,6 +89,7 @@ fun Category.toEntity(): CategoryEntity = CategoryEntity(
     icon = icon,
     colorHex = color.toHexString(),
     description = description,
+    budget = budget,
 )
 
 fun CategoryDto.toEntity(): CategoryEntity = CategoryEntity(
@@ -96,6 +98,7 @@ fun CategoryDto.toEntity(): CategoryEntity = CategoryEntity(
     icon = icon,
     colorHex = color,
     description = description.orEmpty(),
+    budget = budget,
 )
 
 fun CategoryDtoWithTransactions.toEntity(): CategoryEntity = CategoryEntity(
@@ -104,6 +107,7 @@ fun CategoryDtoWithTransactions.toEntity(): CategoryEntity = CategoryEntity(
     icon = icon,
     colorHex = color,
     description = description.orEmpty(),
+    budget = budget,
 )
 
 fun TransactionEntity.toDomain(): Transaction = Transaction(
@@ -117,6 +121,8 @@ fun TransactionEntity.toDomain(): Transaction = Transaction(
     userId = userId,
     walletId = walletId,
     createdAt = convertStringToDateTime(createdAt),
+    isTransfer = isTransfer,
+    transferId = transferId,
 )
 
 fun TransactionEntity.toDomainWithCategoryAndWallet(
@@ -135,6 +141,8 @@ fun TransactionEntity.toDomainWithCategoryAndWallet(
     createdAt = convertStringToDateTime(createdAt),
     category = category,
     wallet = wallet,
+    isTransfer = isTransfer,
+    transferId = transferId,
 )
 
 fun Transaction.toEntity(createdAtIso: String? = null): TransactionEntity = TransactionEntity(
@@ -147,6 +155,8 @@ fun Transaction.toEntity(createdAtIso: String? = null): TransactionEntity = Tran
     userId = userId,
     walletId = walletId,
     createdAt = createdAtIso ?: createdAt.toInstant(TimeZone.currentSystemDefault()).toString(),
+    isTransfer = isTransfer,
+    transferId = transferId,
 )
 
 fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
@@ -159,6 +169,8 @@ fun TransactionsDto.toEntity(): TransactionEntity = TransactionEntity(
     userId = userId,
     walletId = walletId,
     createdAt = createdAt,
+    isTransfer = isTransfer,
+    transferId = transferId,
 )
 
 fun TransactionsDtoWithWallet.toEntity(): TransactionEntity = TransactionEntity(
@@ -171,6 +183,8 @@ fun TransactionsDtoWithWallet.toEntity(): TransactionEntity = TransactionEntity(
     userId = userId,
     walletId = walletId,
     createdAt = createdAt,
+    isTransfer = isTransfer,
+    transferId = transferId,
 )
 
 fun BudgetEntity.toDomain(): Budget = Budget(

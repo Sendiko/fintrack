@@ -14,4 +14,6 @@ data class TransactionEntity(
     val userId: String,
     val walletId: String,
     val createdAt: String,
+    val isTransfer: Boolean = false,
+    val transferId: String? = null,
 )

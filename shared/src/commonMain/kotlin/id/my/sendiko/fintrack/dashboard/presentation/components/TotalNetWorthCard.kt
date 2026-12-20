@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,12 +24,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.analysis_label
 import fintrack.composeapp.generated.resources.expense_label
 import fintrack.composeapp.generated.resources.income_label
 import fintrack.composeapp.generated.resources.mdi_arrow_bottom
@@ -35,8 +39,10 @@ import fintrack.composeapp.generated.resources.mdi_arrow_out
 import fintrack.composeapp.generated.resources.total_net_worth
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
+import id.my.sendiko.fintrack.core.presentation.theme.aliceBlue
 import id.my.sendiko.fintrack.core.presentation.theme.greenApproved
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
+import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -48,6 +54,7 @@ fun TotalNetWorthCard(
     totalNetWorth: Double,
     onIncomeClick: () -> Unit,
     onExpenseClick: () -> Unit,
+    onAnalysisClick: () -> Unit = {},
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -101,6 +108,15 @@ fun TotalNetWorthCard(
                     iconTint = utilityWhite,
                     onClick = onExpenseClick,
                 )
+
+                QuickActionButton(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(Res.string.analysis_label),
+                    iconVector = Icons.Rounded.BarChart,
+                    circleColor = aliceBlue,
+                    iconTint = secondaryBlue,
+                    onClick = onAnalysisClick,
+                )
             }
         }
     }
@@ -110,7 +126,8 @@ fun TotalNetWorthCard(
 private fun QuickActionButton(
     modifier: Modifier = Modifier,
     label: String,
-    iconRes: DrawableResource,
+    iconRes: DrawableResource? = null,
+    iconVector: ImageVector? = null,
     circleColor: Color,
     iconTint: Color = utilityWhite,
     onClick: () -> Unit,
@@ -133,12 +150,21 @@ private fun QuickActionButton(
                     .background(color = circleColor, shape = CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = label,
-                    tint = iconTint,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (iconRes != null) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = label,
+                        tint = iconTint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                } else if (iconVector != null) {
+                    Icon(
+                        imageVector = iconVector,
+                        contentDescription = label,
+                        tint = iconTint,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -161,8 +187,9 @@ private fun TotalNetWorthCardPreview() {
     FinTrackTheme {
         TotalNetWorthCard(
             totalNetWorth = 1500000.0,
-            onIncomeClick = {  },
-            onExpenseClick = {  }
+            onIncomeClick = { },
+            onExpenseClick = { },
+            onAnalysisClick = { },
         )
     }
 }

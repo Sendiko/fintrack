@@ -30,7 +30,10 @@ data class CategoryDto(
 	val description: String? = null,
 
 	@SerialName("updatedAt")
-	val updatedAt: String
+	val updatedAt: String,
+
+	@SerialName("budget")
+	val budget: Double = 0.0,
 ) {
 	fun toDomain() = Category(
         id = id,
@@ -38,5 +41,6 @@ data class CategoryDto(
 		icon = icon,
 		color = color.toComposeColor(),
 		description = description.orEmpty(),
+		budget = budget,
     )
 }

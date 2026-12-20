@@ -49,7 +49,13 @@ data class TransactionsDtoWithWallet(
     val categoryId: String,
 
     @SerialName("updatedAt")
-    val updatedAt: String
+    val updatedAt: String,
+
+    @SerialName("isTransfer")
+    val isTransfer: Boolean = false,
+
+    @SerialName("transferId")
+    val transferId: String? = null,
 ) {
     fun toDomain() = Transaction(
         id = id,
@@ -61,6 +67,8 @@ data class TransactionsDtoWithWallet(
         userId = userId,
         walletId = walletId,
         createdAt = convertStringToDateTime(createdAt),
+        isTransfer = isTransfer,
+        transferId = transferId,
     )
 
     fun toDomainWithCategoryAndWallet() = TransactionWithCategoryAndWallet(
@@ -74,6 +82,8 @@ data class TransactionsDtoWithWallet(
         walletId = walletId,
         createdAt = convertStringToDateTime(createdAt),
         category = this.category.toDomain(),
-        wallet = this.wallet.toDomain()
+        wallet = this.wallet.toDomain(),
+        isTransfer = isTransfer,
+        transferId = transferId,
     )
 }

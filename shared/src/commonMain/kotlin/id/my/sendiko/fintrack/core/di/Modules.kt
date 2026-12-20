@@ -1,5 +1,10 @@
 package id.my.sendiko.fintrack.core.di
 
+import id.my.sendiko.fintrack.analysis.data.AnalysisRepositoryImpl
+import id.my.sendiko.fintrack.analysis.data.datasource.AnalysisDataSource
+import id.my.sendiko.fintrack.analysis.data.datasource.AnalysisDataSourceImpl
+import id.my.sendiko.fintrack.analysis.domain.AnalysisRepository
+import id.my.sendiko.fintrack.analysis.presentation.AnalysisViewModel
 import id.my.sendiko.fintrack.auth.changepassword.data.ChangePasswordRepositoryImpl
 import id.my.sendiko.fintrack.auth.changepassword.domain.ChangePasswordRepository
 import id.my.sendiko.fintrack.auth.changepassword.presentation.ChangePasswordViewModel
@@ -94,14 +99,16 @@ val sharedModule = module {
     singleOf(::TransactionRepositoryImpl).bind<TransactionRepository>()
     singleOf(::BudgetRemoteDataSourceImpl).bind<BudgetRemoteDataSource>()
     singleOf(::BudgetRepositoryImpl).bind<BudgetRepository>()
+    singleOf(::AnalysisDataSourceImpl).bind<AnalysisDataSource>()
+    singleOf(::AnalysisRepositoryImpl).bind<AnalysisRepository>()
 
     factory { FormTransactionViewModel(get(), get(), get(), get(), get()) }
     factory { SplashViewModel(get()) }
-    factory { RegisterViewModel(get()) }
-    factory { LoginViewModel(get(), get()) }
+    factory { RegisterViewModel(get(), get(), get(), get()) }
+    factory { LoginViewModel(get(), get(), get()) }
     factory { ChangePasswordViewModel(get()) }
     factory { DashboardViewModel(get()) }
-    factory { ProfileViewModel(get()) }
+    factory { ProfileViewModel(get(), get(), get()) }
     factory { ListCategoryViewModel(get()) }
     factory { FormCategoryViewModel(get()) }
     factory { FormWalletViewModel(get()) }
@@ -110,4 +117,5 @@ val sharedModule = module {
     factory { FormBudgetViewModel(get(), get()) }
     factory { ListBudgetViewModel(get()) }
     factory { DetailBudgetViewModel(get()) }
+    factory { AnalysisViewModel(get()) }
 }

@@ -33,6 +33,7 @@ import fintrack.composeapp.generated.resources.see_more_budgets
 import fintrack.composeapp.generated.resources.see_more_transaction
 import fintrack.composeapp.generated.resources.wallets
 import id.my.sendiko.fintrack.budget.core.presentation.components.TodayBudgetCard
+import id.my.sendiko.fintrack.core.navigation.AnalysisDestination
 import id.my.sendiko.fintrack.core.navigation.FormTransactionDestination
 import id.my.sendiko.fintrack.core.navigation.ListBudgetDestination
 import id.my.sendiko.fintrack.core.navigation.ListTransactionDestination
@@ -106,7 +107,10 @@ fun DashboardScreen(
                             },
                             onExpenseClick = {
                                 onNavigate(FormTransactionDestination(type = TransactionType.EXPENSE.name))
-                            }
+                            },
+                            onAnalysisClick = {
+                                onNavigate(AnalysisDestination)
+                            },
                         )
                     }
                     item {

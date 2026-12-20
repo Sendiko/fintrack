@@ -27,7 +27,7 @@ data class WalletDtoWithTransaction(
     val type: String,
 
     @SerialName("transactions")
-    val transactions: List<TransactionsDto>,
+    val transactions: List<TransactionsDto> = emptyList(),
 
     @SerialName("userId")
     val userId: String,

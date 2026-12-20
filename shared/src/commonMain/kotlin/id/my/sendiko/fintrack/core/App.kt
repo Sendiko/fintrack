@@ -33,6 +33,9 @@ import id.my.sendiko.fintrack.category.form.presentation.FormCategoryScreen
 import id.my.sendiko.fintrack.category.form.presentation.FormCategoryViewModel
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryScreen
 import id.my.sendiko.fintrack.category.list.presentation.ListCategoryViewModel
+import id.my.sendiko.fintrack.analysis.presentation.AnalysisScreen
+import id.my.sendiko.fintrack.analysis.presentation.AnalysisViewModel
+import id.my.sendiko.fintrack.core.navigation.AnalysisDestination
 import id.my.sendiko.fintrack.core.navigation.ChangePasswordDestination
 import id.my.sendiko.fintrack.core.navigation.DashboardDestination
 import id.my.sendiko.fintrack.core.navigation.DetailBudgetDestination
@@ -180,7 +183,15 @@ fun App() {
                     RegisterScreen(
                         state = state,
                         onEvent = viewModel::onEvent,
-                        onNavigate = { navController.navigate(it) }
+                        onNavigate = { destination ->
+                            if (destination is DashboardDestination) {
+                                navController.navigate(destination) {
+                                    popUpTo(0)
+                                }
+                            } else {
+                                navController.navigate(destination)
+                            }
+                        }
                     )
                 }
                 composable<LoginDestination> {
@@ -372,6 +383,17 @@ fun App() {
                         state = state,
                         onEvent = viewModel::onEvent,
                         onNavigateBack = { navController.navigateUp() }
+                    )
+                }
+                composable<AnalysisDestination> {
+                    val viewModel = koinViewModel<AnalysisViewModel>()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+
+                    AnalysisScreen(
+                        state = state,
+                        onEvent = viewModel::onEvent,
+                        onNavigateBack = { navController.navigateUp() },
+                        onNavigate = { destination -> navController.navigate(destination) },
                     )
                 }
             }

@@ -38,6 +38,12 @@ data class TransactionsDto(
 
 	@SerialName("description")
 	val description: String? = "",
+
+	@SerialName("isTransfer")
+	val isTransfer: Boolean = false,
+
+	@SerialName("transferId")
+	val transferId: String? = null,
 ) {
 	fun toDomain() = Transaction(
         id = id,
@@ -49,5 +55,7 @@ data class TransactionsDto(
         userId = userId,
         walletId = walletId,
 		createdAt = convertStringToDateTime(createdAt),
+		isTransfer = isTransfer,
+		transferId = transferId,
     )
 }

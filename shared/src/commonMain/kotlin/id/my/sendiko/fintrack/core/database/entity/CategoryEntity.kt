@@ -10,4 +10,5 @@ data class CategoryEntity(
     val icon: String,
     val colorHex: String,
     val description: String = "",
+    val budget: Double = 0.0,
 )

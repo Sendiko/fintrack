@@ -8,6 +8,7 @@ data class Category(
     val icon: String,
     val color: Color,
     val description: String = "",
+    val budget: Double = 0.0,
 ) {
     override fun toString(): String {
         return name

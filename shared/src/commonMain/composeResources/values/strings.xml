@@ -279,4 +279,67 @@
     <string name="profile_name_label">Name</string>
     <string name="profile_name_hint">Enter your name</string>
 
+    <!--  Strings for Analysis  -->
+    <string name="analysis_label">Analysis</string>
+    <string name="analysis_title">Spending Analysis</string>
+    <string name="analysis_range_week">This Week</string>
+    <string name="analysis_range_month">This Month</string>
+    <string name="analysis_range_custom">Custom</string>
+    <string name="analysis_include_transfers">Include transfers</string>
+    <string name="analysis_transfer_hint">Applies to cashflow, wallets &amp; top expenses</string>
+    <string name="analysis_offline_banner">Showing cached data · Pull to refresh</string>
+    <string name="analysis_retry">Retry</string>
+    <string name="analysis_total_spending">TOTAL SPENDING</string>
+    <string name="analysis_mom_vs_last_month">%1$s vs last month</string>
+    <string name="analysis_mom_new">New spending vs 0 last month</string>
+    <string name="analysis_mom_flat">No change vs last month</string>
+    <string name="analysis_history_title">6-Month Spending Trend</string>
+    <string name="analysis_history_empty">No spending history yet</string>
+    <string name="analysis_cashflow_title">Cashflow</string>
+    <string name="analysis_cashflow_empty">No transactions in this period</string>
+    <string name="analysis_category_title">Categories &amp; Budgets</string>
+    <string name="analysis_category_empty">No spending recorded in this period</string>
+    <string name="analysis_no_budget">No budget set</string>
+    <string name="analysis_of_total">%1$s of total</string>
+    <string name="analysis_budget_used">%1$s of %2$s budget</string>
+    <string name="analysis_show_unused_categories">Show %1$d unused categories</string>
+    <string name="analysis_hide_unused_categories">Hide unused categories</string>
+    <string name="analysis_wallet_title">Wallet Breakdown</string>
+    <string name="analysis_wallet_empty">No wallet activity in this period</string>
+    <string name="analysis_wallet_share">%1$s of outflow</string>
+    <string name="analysis_wallet_balance">Balance %1$s</string>
+    <string name="analysis_top_expenses_title">Top Expenses</string>
+    <string name="analysis_top_expenses_empty">No expenses in this period</string>
+    <string name="analysis_see_all">See all</string>
+    <string name="analysis_custom_range_title">Select Date Range</string>
+    <string name="analysis_apply">Apply</string>
+    <string name="analysis_cancel">Cancel</string>
+    <string name="analysis_no_data">No analysis data available yet. Pull to refresh when online.</string>
+
+    <!--  Strings for Social Auth & Profile Photo  -->
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="google_sign_in_not_configured">Google Sign-In is not configured yet. Please complete Firebase OAuth setup.</string>
+    <string name="link_account_title">Account Already Exists</string>
+    <string name="link_account_message">Sign in with your username and password below to link your Google account.</string>
+    <string name="link_account_banner">Google account ready to link. Sign in with your password to finish.</string>
+    <string name="link_account_dismiss">Cancel</string>
+    <string name="link_account_success">Google account linked successfully.</string>
+    <string name="profile_photo_title">Profile Photo</string>
+    <string name="change_profile_photo">Choose Photo</string>
+    <string name="remove_profile_photo">Remove Photo</string>
+    <string name="profile_photo_updated">Profile photo updated.</string>
+    <string name="profile_photo_removed">Profile photo removed.</string>
+    <string name="profile_photo_pick_failed">Unable to read the selected image.</string>
+    <string name="connected_accounts_section">Connected Accounts</string>
+    <string name="google_account_title">Google</string>
+    <string name="google_account_linked">Connected</string>
+    <string name="google_account_not_linked">Not connected</string>
+    <string name="google_link_action">Link</string>
+    <string name="google_unlink_action">Unlink</string>
+    <string name="google_set_password_hint">Set a password before unlinking Google so you don\'t get locked out.</string>
+    <string name="set_password_action">Set Password</string>
+    <string name="unlink_google_dialog_title">Unlink Google Account?</string>
+    <string name="unlink_google_dialog_message">You can still sign in using your username and password.</string>
+    <string name="unlink_google_success">Google account unlinked.</string>
+
 </resources>

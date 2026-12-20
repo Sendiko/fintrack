@@ -12,6 +12,7 @@ import id.my.sendiko.fintrack.transaction.core.data.dto.PutTransactionResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -19,9 +20,19 @@ import io.ktor.client.request.setBody
 class TransactionDataSourceImpl(
     private val client: HttpClient
 ) : TransactionDataSource {
-    override suspend fun getTransactions(): Result<GetTransactionsResponse, DataError.Remote> {
+    override suspend fun getTransactions(
+        startDate: String?,
+        endDate: String?,
+        type: List<String>?,
+    ): Result<GetTransactionsResponse, DataError.Remote> {
         return safeCall<GetTransactionsResponse> {
-            client.get("transactions")
+            client.get("transactions") {
+                startDate?.let { parameter("startDate", it) }
+                endDate?.let { parameter("endDate", it) }
+                if (!type.isNullOrEmpty()) {
+                    parameter("type", type.joinToString(","))
+                }
+            }
         }
     }
 
