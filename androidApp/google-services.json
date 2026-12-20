@@ -12,7 +12,12 @@
           "package_name": "id.my.sendiko.fintrack"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "919061215755-i0ekndgtm2f7rdo4cd5unubhbf9atlf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDvHWMp_zAcDaYLWkAoVLtf0QJ1rYXNZlU"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "919061215755-i0ekndgtm2f7rdo4cd5unubhbf9atlf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "919061215755-h7k3mg74uu82tonts2s9qmbfmvf1v1vf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "id.my.sendiko.fintrack"
+              }
+            }
+          ]
         }
       }
     }

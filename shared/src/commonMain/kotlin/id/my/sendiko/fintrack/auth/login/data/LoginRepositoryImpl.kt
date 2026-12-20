@@ -1,6 +1,7 @@
 package id.my.sendiko.fintrack.auth.login.data
 
 import id.my.sendiko.fintrack.auth.core.data.datasource.AuthRemoteDataSource
+import id.my.sendiko.fintrack.auth.core.data.dto.FirebaseAuthRequest
 import id.my.sendiko.fintrack.auth.login.data.dto.LoginRequest
 import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.auth.login.domain.model.UserWithToken
@@ -27,6 +28,26 @@ class LoginRepositoryImpl(
         val request = LoginRequest(name = username, password = password)
         return when (val response = remoteDataSource.login(request)) {
             is Result.Success -> Result.Success(response.data.userDto.toDomainWithToken())
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun loginWithFirebase(
+        idToken: String,
+    ): Result<Pair<UserWithToken, Boolean>, DataError.Remote> {
+        return when (val response = remoteDataSource.firebaseAuth(FirebaseAuthRequest(idToken))) {
+            is Result.Success -> Result.Success(
+                response.data.user.toDomainWithToken() to response.data.isNewUser
+            )
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun linkFirebaseAccount(idToken: String): Result<Unit, DataError.Remote> {
+        return when (
+            val response = remoteDataSource.linkFirebaseAccount(FirebaseAuthRequest(idToken))
+        ) {
+            is Result.Success -> Result.Success(Unit)
             is Result.Error -> Result.Error(response.error)
         }
     }

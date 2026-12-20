@@ -82,6 +82,10 @@ kotlin {
             /* Room & SQLite */
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
+
+            /* Coil 3 */
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
 
         iosMain.dependencies {
@@ -111,6 +115,12 @@ kotlin {
             /* Firebase */
             implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.messaging)
+            implementation(libs.firebase.auth)
+
+            /* Credential Manager & Google Identity */
+            implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.play.services.auth)
+            implementation(libs.googleid)
         }
 
         commonTest.dependencies {

@@ -2,19 +2,30 @@ package id.my.sendiko.fintrack.auth.register.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.auth.register.domain.RegisterRepository
+import id.my.sendiko.fintrack.core.auth.SocialAuthError
+import id.my.sendiko.fintrack.core.auth.SocialAuthProvider
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
+import id.my.sendiko.fintrack.core.network.utils.Result
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
+import id.my.sendiko.fintrack.core.notification.PushNotificationManager
+import id.my.sendiko.fintrack.core.notification.getDeviceInfo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 class RegisterViewModel(
     val repository: RegisterRepository,
+    private val loginRepository: LoginRepository,
+    private val pushNotificationManager: PushNotificationManager,
+    private val socialAuthService: SocialAuthService,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RegisterState())
@@ -28,6 +39,7 @@ class RegisterViewModel(
             is RegisterEvent.OnPasswordVisibilityChanged -> changePasswordVisibility(event.isVisible)
             is RegisterEvent.OnTermsCheckChanged -> changeTermsCheck(event.isChecked)
             RegisterEvent.OnRegisterClicked -> register()
+            RegisterEvent.OnGoogleSignIn -> loginWithGoogle()
         }
     }
 
@@ -39,6 +51,7 @@ class RegisterViewModel(
                 passwordError = "",
                 isLoading = false,
                 isSuccess = false,
+                navigateToDashboard = false,
                 isError = false,
                 message = ""
             )
@@ -73,6 +86,77 @@ class RegisterViewModel(
                 }
             clearState()
         }
+    }
+
+    private fun loginWithGoogle() {
+        _state.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            when (val tokenResult = socialAuthService.signInAndGetIdToken(SocialAuthProvider.GOOGLE)) {
+                is Result.Success -> {
+                    loginRepository.loginWithFirebase(tokenResult.data)
+                        .onSuccess { (result, _) ->
+                            loginRepository.saveUser(
+                                userId = result.data.userId,
+                                token = result.token,
+                                username = result.data.name,
+                            )
+                            registerFcmToken()
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    navigateToDashboard = true,
+                                    message = "Welcome, ${result.data.name}!",
+                                )
+                            }
+                        }
+                        .onError { error ->
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isError = true,
+                                    message = error.asUiText().asString(),
+                                )
+                            }
+                        }
+                }
+
+                is Result.Error -> {
+                    val error = tokenResult.error
+                    if (error is SocialAuthError.Cancelled) {
+                        _state.update { it.copy(isLoading = false) }
+                        return@launch
+                    }
+                    val message = when (error) {
+                        SocialAuthError.NotConfigured ->
+                            "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                        is SocialAuthError.Failed -> error.message
+                        SocialAuthError.Cancelled -> ""
+                    }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            isError = true,
+                            message = message,
+                        )
+                    }
+                }
+            }
+            clearState()
+        }
+    }
+
+    private suspend fun registerFcmToken() {
+        val fcmToken = pushNotificationManager.token.first()
+            .ifBlank { pushNotificationManager.syncToken().orEmpty() }
+        if (fcmToken.isBlank()) return
+
+        val (deviceName, platform, timezone) = getDeviceInfo()
+        loginRepository.postFcmToken(
+            token = fcmToken,
+            deviceName = deviceName,
+            platform = platform,
+            timezone = timezone,
+        )
     }
 
     private fun changeTermsCheck(isChecked: Boolean) {

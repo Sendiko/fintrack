@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
@@ -18,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +40,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,16 +55,20 @@ import fintrack.composeapp.generated.resources.every_transaction
 import fintrack.composeapp.generated.resources.fintrack_white
 import fintrack.composeapp.generated.resources.loading
 import fintrack.composeapp.generated.resources.login_hint
+import fintrack.composeapp.generated.resources.or
 import fintrack.composeapp.generated.resources.password_label
 import fintrack.composeapp.generated.resources.register_hint
 import fintrack.composeapp.generated.resources.register_title
 import fintrack.composeapp.generated.resources.terms_and_condition_agreement
 import fintrack.composeapp.generated.resources.username_label
+import id.my.sendiko.fintrack.auth.core.presentation.components.GoogleSignInButton
+import id.my.sendiko.fintrack.core.navigation.DashboardDestination
 import id.my.sendiko.fintrack.core.navigation.LoginDestination
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.textfields.SecureTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
+import id.my.sendiko.fintrack.core.presentation.theme.icon
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
 import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
@@ -82,6 +90,13 @@ fun RegisterScreen(
         if (state.isSuccess) {
             delay(1.seconds)
             onNavigate(LoginDestination)
+        }
+    }
+
+    LaunchedEffect(state.navigateToDashboard) {
+        if (state.navigateToDashboard) {
+            delay(1.seconds)
+            onNavigate(DashboardDestination)
         }
     }
 
@@ -138,6 +153,7 @@ fun RegisterScreen(
                     ) {
                         Column(
                             modifier = Modifier
+                                .verticalScroll(rememberScrollState())
                                 .padding(32.dp),
                             verticalArrangement = Arrangement.spacedBy(
                                 space = 16.dp,
@@ -275,10 +291,33 @@ fun RegisterScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                HorizontalDivider(
+                                    modifier = Modifier.weight(1f),
+                                    color = icon.copy(alpha = 0.2f),
+                                )
+                                Text(
+                                    text = stringResource(Res.string.or),
+                                    textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.weight(1f),
+                                    color = icon.copy(alpha = 0.2f),
+                                )
+                            }
+                            GoogleSignInButton(
+                                onClick = { onEvent(RegisterEvent.OnGoogleSignIn) },
+                                enabled = !state.isLoading,
+                            )
                             TextButton(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
-                                contentPadding = PaddingValues(vertical = 16.dp),
+                                contentPadding = PaddingValues(vertical = 12.dp),
                                 onClick = { onNavigate(LoginDestination) },
                                 colors = ButtonDefaults.textButtonColors(
                                     contentColor = secondaryBlue

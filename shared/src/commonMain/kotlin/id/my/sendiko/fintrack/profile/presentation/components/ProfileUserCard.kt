@@ -1,19 +1,12 @@
 package id.my.sendiko.fintrack.profile.presentation.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -23,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,8 +30,6 @@ import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import org.jetbrains.compose.resources.stringResource
 
-private val activeIndicatorGreen = Color(0xFF2CC87D)
-
 @Composable
 fun ProfileUserCard(
     modifier: Modifier = Modifier,
@@ -49,6 +38,9 @@ fun ProfileUserCard(
     email: String,
     totalNetWorth: Double,
     activeWalletsCount: Int,
+    profilePhotoUrl: String? = null,
+    isUploadingPhoto: Boolean = false,
+    onAvatarClick: () -> Unit = {},
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -67,29 +59,14 @@ fun ProfileUserCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(
-                    modifier = Modifier.size(64.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                            .background(utilityWhite.copy(alpha = 0.04f))
-                            .border(
-                                width = 2.dp,
-                                color = utilityWhite.copy(alpha = 0.25f),
-                                shape = CircleShape,
-                            ),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .offset(x = (-2).dp, y = (-2).dp)
-                            .size(14.dp)
-                            .clip(CircleShape)
-                            .background(activeIndicatorGreen),
-                    )
-                }
+                ProfileAvatar(
+                    name = name,
+                    profilePhotoUrl = profilePhotoUrl,
+                    size = 64.dp,
+                    isUploading = isUploadingPhoto,
+                    showCameraBadge = true,
+                    onClick = onAvatarClick,
+                )
 
                 Column(
                     modifier = Modifier.weight(1f),

@@ -8,6 +8,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.net.Uri
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -15,6 +17,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import id.my.sendiko.fintrack.androidapp.notification.FinTrackNotificationHelper
 import id.my.sendiko.fintrack.core.App
+import id.my.sendiko.fintrack.core.auth.AndroidSocialAuthBridge
+import id.my.sendiko.fintrack.core.media.AndroidProfilePhotoPickerBridge
 import id.my.sendiko.fintrack.core.notification.AndroidNotificationPermissionBridge
 import id.my.sendiko.fintrack.core.notification.PushNotificationManager
 import id.my.sendiko.fintrack.core.notification.domain.NotificationPayload
@@ -27,6 +31,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
 
     private val pushNotificationManager: PushNotificationManager = get()
     private var pendingPermissionResult: CompletableDeferred<Boolean>? = null
+    private var pendingPhotoUriResult: CompletableDeferred<Uri?>? = null
 
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -36,9 +41,18 @@ class MainActivity : ComponentActivity(), KoinComponent {
         syncFcmToken()
     }
 
+    private val pickProfilePhotoLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        pendingPhotoUriResult?.complete(uri)
+        pendingPhotoUriResult = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AndroidSocialAuthBridge.setActivity(this)
+        AndroidProfilePhotoPickerBridge.pickImageUri = ::pickProfilePhotoSuspend
         AndroidNotificationPermissionBridge.requestPermission = ::requestNotificationPermissionSuspend
         FinTrackNotificationHelper.createNotificationChannel(this)
         askNotificationPermission()
@@ -53,8 +67,24 @@ class MainActivity : ComponentActivity(), KoinComponent {
     override fun onDestroy() {
         pendingPermissionResult?.complete(false)
         pendingPermissionResult = null
+        pendingPhotoUriResult?.complete(null)
+        pendingPhotoUriResult = null
+        AndroidProfilePhotoPickerBridge.pickImageUri = null
         AndroidNotificationPermissionBridge.requestPermission = null
+        if (AndroidSocialAuthBridge.getActivity() === this) {
+            AndroidSocialAuthBridge.setActivity(null)
+        }
         super.onDestroy()
+    }
+
+    private suspend fun pickProfilePhotoSuspend(): Uri? {
+        pendingPhotoUriResult?.complete(null)
+        val deferred = CompletableDeferred<Uri?>()
+        pendingPhotoUriResult = deferred
+        pickProfilePhotoLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        )
+        return deferred.await()
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,8 +1,12 @@
 package id.my.sendiko.fintrack.core.di
 
 import androidx.room.RoomDatabase
+import id.my.sendiko.fintrack.core.auth.AndroidSocialAuthService
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getDatabaseBuilder
+import id.my.sendiko.fintrack.core.media.AndroidProfilePhotoPicker
+import id.my.sendiko.fintrack.core.media.ProfilePhotoPicker
 import id.my.sendiko.fintrack.core.notification.AndroidNotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.AndroidPushNotificationService
 import id.my.sendiko.fintrack.core.notification.NotificationPermissionController
@@ -23,4 +27,6 @@ actual val platformModule: Module
         single<HttpClientEngine> { OkHttp.create() }
         single<PushNotificationService> { AndroidPushNotificationService() }
         single<NotificationPermissionController> { AndroidNotificationPermissionController(androidContext()) }
+        single<ProfilePhotoPicker> { AndroidProfilePhotoPicker(androidContext()) }
+        single<SocialAuthService> { AndroidSocialAuthService(androidContext()) }
     }

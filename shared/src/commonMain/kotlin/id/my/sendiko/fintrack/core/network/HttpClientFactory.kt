@@ -21,7 +21,21 @@ import kotlinx.serialization.json.Json
 
 object HttpClientFactory {
 
-    const val BASE_URL = "https://fintrack.sendiko.dev/api/"
+    const val API_ORIGIN = "https://fintrack.sendiko.dev"
+    const val BASE_URL = "$API_ORIGIN/api/"
+
+    fun resolveProfilePhotoUrl(rawUrl: String?): String? {
+        val trimmed = rawUrl?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            trimmed
+        } else if (trimmed.startsWith("/")) {
+            "$API_ORIGIN$trimmed"
+        } else {
+            "$API_ORIGIN/$trimmed"
+        }
+    }
 
     fun create(
         engine: HttpClientEngine,

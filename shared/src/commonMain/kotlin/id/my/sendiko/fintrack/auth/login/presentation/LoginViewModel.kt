@@ -3,6 +3,11 @@ package id.my.sendiko.fintrack.auth.login.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
+import id.my.sendiko.fintrack.core.auth.SocialAuthError
+import id.my.sendiko.fintrack.core.auth.SocialAuthProvider
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
+import id.my.sendiko.fintrack.core.network.utils.DataError
+import id.my.sendiko.fintrack.core.network.utils.Result
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -19,6 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 class LoginViewModel(
     private val repository: LoginRepository,
     private val pushNotificationManager: PushNotificationManager,
+    private val socialAuthService: SocialAuthService,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
@@ -30,6 +36,10 @@ class LoginViewModel(
             is LoginEvent.OnPasswordChanged -> changePassword(event.password)
             is LoginEvent.OnPasswordVisibilityChanged -> changePasswordVisibility(event.isVisible)
             LoginEvent.OnLogin -> login()
+            LoginEvent.OnGoogleSignIn -> loginWithGoogle()
+            LoginEvent.OnDismissLinkAccountDialog -> _state.update {
+                it.copy(showLinkAccountDialog = false)
+            }
         }
     }
 
@@ -77,12 +87,27 @@ class LoginViewModel(
                     token = result.token,
                     username = result.data.name
                 )
+                val pendingToken = state.value.pendingLinkIdToken
+                val linkedMessage = if (!pendingToken.isNullOrBlank()) {
+                    var linked = false
+                    repository.linkFirebaseAccount(pendingToken)
+                        .onSuccess { linked = true }
+                    linked
+                } else {
+                    false
+                }
                 registerFcmToken()
                 _state.update {
                     it.copy(
                         isLoading = false,
                         isSuccess = true,
-                        message = "Welcome, ${result.data.name}!"
+                        pendingLinkIdToken = if (!pendingToken.isNullOrBlank()) null else it.pendingLinkIdToken,
+                        showLinkAccountDialog = false,
+                        message = if (linkedMessage) {
+                            "Welcome, ${result.data.name}! Google account linked."
+                        } else {
+                            "Welcome, ${result.data.name}!"
+                        }
                     )
                 }
             }.onError { error ->
@@ -92,6 +117,85 @@ class LoginViewModel(
                         isError = true,
                         message = error.asUiText().asString()
                     )
+                }
+            }
+            clearState()
+        }
+    }
+
+    private fun loginWithGoogle() {
+        _state.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            when (val tokenResult = socialAuthService.signInAndGetIdToken(SocialAuthProvider.GOOGLE)) {
+                is Result.Success -> {
+                    val idToken = tokenResult.data
+                    repository.loginWithFirebase(idToken)
+                        .onSuccess { (result, _) ->
+                            repository.saveUser(
+                                userId = result.data.userId,
+                                token = result.token,
+                                username = result.data.name,
+                            )
+                            registerFcmToken()
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isSuccess = true,
+                                    pendingLinkIdToken = null,
+                                    showLinkAccountDialog = false,
+                                    message = "Welcome, ${result.data.name}!",
+                                )
+                            }
+                        }
+                        .onError { error ->
+                            val isConflict = error == DataError.Remote.Conflict ||
+                                (error is DataError.Remote.ApiErrorMessage && error.statusCode == 409)
+                            if (isConflict) {
+                                val conflictMessage = if (error is DataError.Remote.ApiErrorMessage) {
+                                    error.message
+                                } else {
+                                    error.asUiText().asString()
+                                }
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        isError = true,
+                                        pendingLinkIdToken = idToken,
+                                        showLinkAccountDialog = true,
+                                        message = conflictMessage,
+                                    )
+                                }
+                            } else {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        isError = true,
+                                        message = error.asUiText().asString(),
+                                    )
+                                }
+                            }
+                        }
+                }
+
+                is Result.Error -> {
+                    val error = tokenResult.error
+                    if (error is SocialAuthError.Cancelled) {
+                        _state.update { it.copy(isLoading = false) }
+                        return@launch
+                    }
+                    val message = when (error) {
+                        SocialAuthError.NotConfigured ->
+                            "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                        is SocialAuthError.Failed -> error.message
+                        SocialAuthError.Cancelled -> ""
+                    }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            isError = true,
+                            message = message,
+                        )
+                    }
                 }
             }
             clearState()

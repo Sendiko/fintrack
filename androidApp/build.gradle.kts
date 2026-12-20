@@ -55,6 +55,7 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.auth)
 
     constraints {
         implementation(libs.androidx.fragment) {

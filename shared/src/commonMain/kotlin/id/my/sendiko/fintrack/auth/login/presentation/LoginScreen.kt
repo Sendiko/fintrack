@@ -1,19 +1,25 @@
 package id.my.sendiko.fintrack.auth.login.presentation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +45,10 @@ import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.app_name
 import fintrack.composeapp.generated.resources.fintrack_white
 import fintrack.composeapp.generated.resources.forgot_password
+import fintrack.composeapp.generated.resources.link_account_banner
+import fintrack.composeapp.generated.resources.link_account_dismiss
+import fintrack.composeapp.generated.resources.link_account_message
+import fintrack.composeapp.generated.resources.link_account_title
 import fintrack.composeapp.generated.resources.login_hint_2
 import fintrack.composeapp.generated.resources.login_title
 import fintrack.composeapp.generated.resources.or
@@ -49,6 +59,7 @@ import fintrack.composeapp.generated.resources.track_save_grow
 import fintrack.composeapp.generated.resources.username_hint
 import fintrack.composeapp.generated.resources.username_label
 import fintrack.composeapp.generated.resources.youre_in_charge
+import id.my.sendiko.fintrack.auth.core.presentation.components.GoogleSignInButton
 import id.my.sendiko.fintrack.core.navigation.ChangePasswordDestination
 import id.my.sendiko.fintrack.core.navigation.DashboardDestination
 import id.my.sendiko.fintrack.core.navigation.RegisterDestination
@@ -56,6 +67,8 @@ import id.my.sendiko.fintrack.core.presentation.NotificationBox
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
 import id.my.sendiko.fintrack.core.presentation.textfields.SecureTextField
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
+import id.my.sendiko.fintrack.core.presentation.theme.aliceBlue
+import id.my.sendiko.fintrack.core.presentation.theme.icon
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
 import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
@@ -77,6 +90,39 @@ fun LoginScreen(
             delay(1.seconds)
             onNavigate(DashboardDestination)
         }
+    }
+
+    if (state.showLinkAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { onEvent(LoginEvent.OnDismissLinkAccountDialog) },
+            title = {
+                Text(
+                    text = stringResource(Res.string.link_account_title),
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(text = stringResource(Res.string.link_account_message))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { onEvent(LoginEvent.OnDismissLinkAccountDialog) },
+                ) {
+                    Text(
+                        text = stringResource(Res.string.login_title),
+                        fontWeight = FontWeight.Bold,
+                        color = secondaryBlue,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(LoginEvent.OnDismissLinkAccountDialog) },
+                ) {
+                    Text(text = stringResource(Res.string.link_account_dismiss))
+                }
+            },
+        )
     }
 
     NotificationBox(
@@ -132,6 +178,7 @@ fun LoginScreen(
                 ) {
                     Column(
                         modifier = Modifier
+                            .verticalScroll(rememberScrollState())
                             .padding(32.dp),
                         verticalArrangement = Arrangement.spacedBy(
                             space = 16.dp,
@@ -150,6 +197,21 @@ fun LoginScreen(
                                 text = stringResource(Res.string.login_hint_2),
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                        }
+                        if (!state.pendingLinkIdToken.isNullOrBlank() && !state.showLinkAccountDialog) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                color = aliceBlue,
+                                border = BorderStroke(1.dp, secondaryBlue.copy(alpha = 0.2f)),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.link_account_banner),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = secondaryBlue,
+                                    modifier = Modifier.padding(12.dp),
+                                )
+                            }
                         }
                         Column {
                             Text(
@@ -195,6 +257,7 @@ fun LoginScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             contentPadding = PaddingValues(vertical = 16.dp),
+                            enabled = !state.isLoading,
                             onClick = {
                                 onEvent(LoginEvent.OnLogin)
                             },
@@ -207,10 +270,33 @@ fun LoginScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            HorizontalDivider(
+                                modifier = Modifier.weight(1f),
+                                color = icon.copy(alpha = 0.2f),
+                            )
+                            Text(
+                                text = stringResource(Res.string.or),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.weight(1f),
+                                color = icon.copy(alpha = 0.2f),
+                            )
+                        }
+                        GoogleSignInButton(
+                            onClick = { onEvent(LoginEvent.OnGoogleSignIn) },
+                            enabled = !state.isLoading,
+                        )
                         TextButton(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(vertical = 16.dp),
+                            contentPadding = PaddingValues(vertical = 12.dp),
                             onClick = {
                                 onNavigate(RegisterDestination)
                             },
@@ -223,16 +309,10 @@ fun LoginScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                        Text(
-                            text = stringResource(Res.string.or),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelMedium
-                        )
                         TextButton(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(vertical = 16.dp),
+                            contentPadding = PaddingValues(vertical = 12.dp),
                             onClick = { onNavigate(ChangePasswordDestination) },
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = secondaryBlue

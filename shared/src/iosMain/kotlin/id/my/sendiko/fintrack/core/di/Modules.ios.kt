@@ -1,8 +1,12 @@
 package id.my.sendiko.fintrack.core.di
 
 import androidx.room.RoomDatabase
+import id.my.sendiko.fintrack.core.auth.IosSocialAuthService
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
 import id.my.sendiko.fintrack.core.database.FinTrackDatabase
 import id.my.sendiko.fintrack.core.database.getDatabaseBuilder
+import id.my.sendiko.fintrack.core.media.IosProfilePhotoPicker
+import id.my.sendiko.fintrack.core.media.ProfilePhotoPicker
 import id.my.sendiko.fintrack.core.notification.IosNotificationPermissionController
 import id.my.sendiko.fintrack.core.notification.IosPushNotificationService
 import id.my.sendiko.fintrack.core.notification.NotificationPermissionController
@@ -22,4 +26,6 @@ actual val platformModule: Module
         single<HttpClientEngine> { Darwin.create() }
         single<PushNotificationService> { IosPushNotificationService() }
         single<NotificationPermissionController> { IosNotificationPermissionController() }
+        single<ProfilePhotoPicker> { IosProfilePhotoPicker() }
+        single<SocialAuthService> { IosSocialAuthService() }
     }

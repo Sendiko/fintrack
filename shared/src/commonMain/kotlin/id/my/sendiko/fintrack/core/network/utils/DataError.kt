@@ -14,7 +14,10 @@ sealed interface DataError : Error {
         data object Forbidden: Remote
         data object Conflict: Remote
 
-        data class ApiErrorMessage(val message: String) : Remote
+        data class ApiErrorMessage(
+            val message: String,
+            val statusCode: Int? = null,
+        ) : Remote
     }
 
     enum class Local : DataError {

@@ -9,6 +9,10 @@ interface LoginRepository {
 
     suspend fun login(username: String, password: String): Result<UserWithToken, DataError.Remote>
 
+    suspend fun loginWithFirebase(idToken: String): Result<Pair<UserWithToken, Boolean>, DataError.Remote>
+
+    suspend fun linkFirebaseAccount(idToken: String): Result<Unit, DataError.Remote>
+
     suspend fun saveUser(userId: String, token: String, username: String)
 
     suspend fun postFcmToken(

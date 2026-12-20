@@ -9,5 +9,7 @@ data class LoginState(
     val isLoading: Boolean = false,
     val isError: Boolean = false,
     val isSuccess: Boolean = false,
-    val message: String = ""
+    val message: String = "",
+    val pendingLinkIdToken: String? = null,
+    val showLinkAccountDialog: Boolean = false,
 )

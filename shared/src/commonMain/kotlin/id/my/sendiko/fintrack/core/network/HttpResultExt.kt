@@ -63,7 +63,10 @@ suspend fun parseError(response: HttpResponse, fallback: Int): DataError.Remote 
     return try {
         val errorResponse = response.body<ApiErrorResponse>()
 
-        DataError.Remote.ApiErrorMessage(errorResponse.message)
+        DataError.Remote.ApiErrorMessage(
+            message = errorResponse.message,
+            statusCode = fallback,
+        )
     } catch (e: Exception) {
         e.printStackTrace()
         when (fallback) {

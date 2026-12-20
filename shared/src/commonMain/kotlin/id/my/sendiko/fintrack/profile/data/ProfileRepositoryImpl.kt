@@ -1,5 +1,9 @@
 package id.my.sendiko.fintrack.profile.data
 
+import id.my.sendiko.fintrack.auth.core.data.datasource.AuthRemoteDataSource
+import id.my.sendiko.fintrack.auth.core.data.dto.FirebaseAuthRequest
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
+import id.my.sendiko.fintrack.core.media.PickedPhoto
 import id.my.sendiko.fintrack.core.network.utils.DataError
 import id.my.sendiko.fintrack.core.network.utils.Result
 import id.my.sendiko.fintrack.core.notification.NotificationPermissionController
@@ -20,6 +24,8 @@ import kotlinx.coroutines.flow.first
 
 class ProfileRepositoryImpl(
     private val dataSource: ProfileDataSource,
+    private val authDataSource: AuthRemoteDataSource,
+    private val socialAuthService: SocialAuthService,
     private val notificationDataSource: NotificationDataSource,
     private val notificationPermissionController: NotificationPermissionController,
     private val pushNotificationManager: PushNotificationManager,
@@ -32,6 +38,39 @@ class ProfileRepositoryImpl(
     override suspend fun getUser(id: String): Result<UserWithCategoriesWallets, DataError.Remote> {
         return when (val response = dataSource.getUser(id)) {
             is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun uploadProfilePhoto(
+        id: String,
+        photo: PickedPhoto,
+    ): Result<UserWithCategoriesWallets, DataError.Remote> {
+        return when (val response = dataSource.uploadProfilePhoto(id, photo)) {
+            is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun deleteProfilePhoto(
+        id: String,
+    ): Result<UserWithCategoriesWallets, DataError.Remote> {
+        return when (val response = dataSource.deleteProfilePhoto(id)) {
+            is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun linkFirebaseAccount(idToken: String): Result<Unit, DataError.Remote> {
+        return when (val response = authDataSource.linkFirebaseAccount(FirebaseAuthRequest(idToken))) {
+            is Result.Success -> Result.Success(Unit)
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
+    override suspend fun unlinkFirebaseAccount(): Result<Unit, DataError.Remote> {
+        return when (val response = authDataSource.unlinkFirebaseAccount()) {
+            is Result.Success -> Result.Success(Unit)
             is Result.Error -> Result.Error(response.error)
         }
     }
@@ -107,6 +146,7 @@ class ProfileRepositoryImpl(
 
     override suspend fun logout() {
         runCatching { unregisterNotificationDevice() }
+        runCatching { socialAuthService.signOut() }
         syncManager.clearAllLocalData()
         prefs.setToken("")
         prefs.setUserId("")

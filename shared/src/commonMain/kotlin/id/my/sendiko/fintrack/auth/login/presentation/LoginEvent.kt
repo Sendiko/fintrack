@@ -5,4 +5,6 @@ sealed interface LoginEvent {
     data class OnPasswordChanged(val password: String) : LoginEvent
     data class OnPasswordVisibilityChanged(val isVisible: Boolean) : LoginEvent
     data object OnLogin: LoginEvent
+    data object OnGoogleSignIn : LoginEvent
+    data object OnDismissLinkAccountDialog : LoginEvent
 }

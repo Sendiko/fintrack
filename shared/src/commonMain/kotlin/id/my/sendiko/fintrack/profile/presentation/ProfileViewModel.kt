@@ -2,6 +2,11 @@ package id.my.sendiko.fintrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.my.sendiko.fintrack.core.auth.SocialAuthError
+import id.my.sendiko.fintrack.core.auth.SocialAuthProvider
+import id.my.sendiko.fintrack.core.auth.SocialAuthService
+import id.my.sendiko.fintrack.core.media.ProfilePhotoPicker
+import id.my.sendiko.fintrack.core.network.utils.Result
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
 import id.my.sendiko.fintrack.core.network.utils.onSuccess
@@ -15,6 +20,8 @@ import kotlinx.coroutines.launch
 
 class ProfileViewModel(
     private val repository: ProfileRepository,
+    private val photoPicker: ProfilePhotoPicker,
+    private val socialAuthService: SocialAuthService,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -28,6 +35,14 @@ class ProfileViewModel(
             is ProfileEvent.SetBudgetAlert -> setBudgetAlert(event.allowed)
             is ProfileEvent.SetMealTimeReminder -> setMealTimeReminder(event.allowed)
             is ProfileEvent.SetMonthlyAnalysisReminder -> setMonthlyAnalysisReminder(event.allowed)
+            ProfileEvent.OnOpenPhotoActionSheet -> _state.update { it.copy(showPhotoActionSheet = true) }
+            ProfileEvent.OnDismissPhotoActionSheet -> _state.update { it.copy(showPhotoActionSheet = false) }
+            ProfileEvent.OnChooseProfilePhoto -> chooseAndUploadProfilePhoto()
+            ProfileEvent.OnRemoveProfilePhoto -> removeProfilePhoto()
+            ProfileEvent.OnLinkGoogleAccount -> linkGoogleAccount()
+            ProfileEvent.OnRequestUnlinkGoogleAccount -> _state.update { it.copy(showUnlinkGoogleDialog = true) }
+            ProfileEvent.OnDismissUnlinkGoogleDialog -> _state.update { it.copy(showUnlinkGoogleDialog = false) }
+            ProfileEvent.OnConfirmUnlinkGoogleAccount -> unlinkGoogleAccount()
             ProfileEvent.OnOpenEditProfileSheet -> openEditProfileSheet()
             ProfileEvent.OnDismissEditProfileSheet -> dismissEditProfileSheet()
             is ProfileEvent.OnEditNameChanged -> updateEditName(event.name)
@@ -44,29 +59,7 @@ class ProfileViewModel(
             val isPermissionGranted = repository.isNotificationPermissionGranted()
             _state.update { it.copy(isNotificationAllowed = isPermissionGranted) }
 
-            val userId = repository.getUserId().first()
-            if (userId.isNotBlank()) {
-                repository.getUser(userId)
-                    .onSuccess { user ->
-                        _state.update {
-                            it.copy(
-                                isSuccess = true,
-                                isError = false,
-                                user = user,
-                            )
-                        }
-                    }
-                    .onError { error ->
-                        val message = error.asUiText().asString()
-                        _state.update {
-                            it.copy(
-                                isError = true,
-                                isSuccess = false,
-                                message = message,
-                            )
-                        }
-                    }
-            }
+            refreshUser()
 
             repository.getNotificationPreferences()
                 .onSuccess { preferences ->
@@ -90,6 +83,166 @@ class ProfileViewModel(
                 }
 
             _state.update { it.copy(isLoading = false) }
+        }
+    }
+
+    private suspend fun refreshUser() {
+        val userId = repository.getUserId().first()
+        if (userId.isBlank()) return
+        repository.getUser(userId)
+            .onSuccess { user ->
+                _state.update {
+                    it.copy(
+                        isSuccess = true,
+                        isError = false,
+                        user = user,
+                    )
+                }
+            }
+            .onError { error ->
+                val message = error.asUiText().asString()
+                _state.update {
+                    it.copy(
+                        isError = true,
+                        isSuccess = false,
+                        message = message,
+                    )
+                }
+            }
+    }
+
+    private fun chooseAndUploadProfilePhoto() {
+        viewModelScope.launch {
+            _state.update { it.copy(showPhotoActionSheet = false) }
+            val userId = repository.getUserId().first()
+            if (userId.isBlank()) return@launch
+
+            val picked = photoPicker.pickPhoto() ?: return@launch
+            _state.update { it.copy(isUploadingPhoto = true) }
+            repository.uploadProfilePhoto(userId, picked)
+                .onSuccess { updatedUser ->
+                    _state.update {
+                        it.copy(
+                            isUploadingPhoto = false,
+                            user = updatedUser,
+                            message = "Profile photo updated.",
+                        )
+                    }
+                }
+                .onError { error ->
+                    _state.update {
+                        it.copy(
+                            isUploadingPhoto = false,
+                            isError = true,
+                            message = error.asUiText().asString(),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun removeProfilePhoto() {
+        viewModelScope.launch {
+            _state.update { it.copy(showPhotoActionSheet = false) }
+            val userId = repository.getUserId().first()
+            if (userId.isBlank()) return@launch
+
+            _state.update { it.copy(isUploadingPhoto = true) }
+            repository.deleteProfilePhoto(userId)
+                .onSuccess { updatedUser ->
+                    _state.update {
+                        it.copy(
+                            isUploadingPhoto = false,
+                            user = updatedUser,
+                            message = "Profile photo removed.",
+                        )
+                    }
+                }
+                .onError { error ->
+                    _state.update {
+                        it.copy(
+                            isUploadingPhoto = false,
+                            isError = true,
+                            message = error.asUiText().asString(),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun linkGoogleAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(isUpdatingSocialLink = true) }
+            when (val tokenResult = socialAuthService.signInAndGetIdToken(SocialAuthProvider.GOOGLE)) {
+                is Result.Success -> {
+                    repository.linkFirebaseAccount(tokenResult.data)
+                        .onSuccess {
+                            refreshUser()
+                            _state.update {
+                                it.copy(
+                                    isUpdatingSocialLink = false,
+                                    message = "Google account linked successfully.",
+                                )
+                            }
+                        }
+                        .onError { error ->
+                            _state.update {
+                                it.copy(
+                                    isUpdatingSocialLink = false,
+                                    isError = true,
+                                    message = error.asUiText().asString(),
+                                )
+                            }
+                        }
+                }
+
+                is Result.Error -> {
+                    val error = tokenResult.error
+                    if (error is SocialAuthError.Cancelled) {
+                        _state.update { it.copy(isUpdatingSocialLink = false) }
+                    } else {
+                        val msg = when (error) {
+                            SocialAuthError.NotConfigured ->
+                                "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                            is SocialAuthError.Failed -> error.message
+                            SocialAuthError.Cancelled -> ""
+                        }
+                        _state.update {
+                            it.copy(
+                                isUpdatingSocialLink = false,
+                                isError = true,
+                                message = msg,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun unlinkGoogleAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(showUnlinkGoogleDialog = false, isUpdatingSocialLink = true) }
+            repository.unlinkFirebaseAccount()
+                .onSuccess {
+                    runCatching { socialAuthService.signOut() }
+                    refreshUser()
+                    _state.update {
+                        it.copy(
+                            isUpdatingSocialLink = false,
+                            message = "Google account unlinked.",
+                        )
+                    }
+                }
+                .onError { error ->
+                    _state.update {
+                        it.copy(
+                            isUpdatingSocialLink = false,
+                            isError = true,
+                            message = error.asUiText().asString(),
+                        )
+                    }
+                }
         }
     }
 

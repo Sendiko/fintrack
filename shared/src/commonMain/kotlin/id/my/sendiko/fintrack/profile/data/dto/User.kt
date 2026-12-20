@@ -14,30 +14,46 @@ data class User(
 	val createdAt: String,
 
 	@SerialName("budgets")
-	val budgets: List<BudgetsDto>,
+	val budgets: List<BudgetsDto> = emptyList(),
 
 	@SerialName("name")
 	val name: String,
 
 	@SerialName("wallets")
-	val wallets: List<WalletDto>,
+	val wallets: List<WalletDto> = emptyList(),
 
 	@SerialName("id")
 	val id: String,
 
 	@SerialName("categories")
-	val categories: List<CategoryDto>,
+	val categories: List<CategoryDto> = emptyList(),
 
 	@SerialName("email")
 	val email: String,
 
 	@SerialName("updatedAt")
-	val updatedAt: String
+	val updatedAt: String,
+
+	@SerialName("profilePhotoUrl")
+	val profilePhotoUrl: String? = null,
+
+	@SerialName("hasPassword")
+	val hasPassword: Boolean = true,
+
+	@SerialName("firebaseLinked")
+	val firebaseLinked: Boolean = false,
+
+	@SerialName("linkedProviders")
+	val linkedProviders: List<String> = emptyList(),
 ) {
 	fun toDomain() = UserWithCategoriesWallets(
         userId = id,
         name = name,
         email = email,
+        profilePhotoUrl = profilePhotoUrl,
+        hasPassword = hasPassword,
+        firebaseLinked = firebaseLinked,
+        linkedProviders = linkedProviders,
         wallets = wallets.map { it.toDomain() },
         categories = categories.map { it.toDomain() },
         budgets = budgets.map { it.toDomain() }

@@ -24,13 +24,29 @@ data class UserDto(
 	val token: String,
 
 	@SerialName("updatedAt")
-	val updatedAt: String
+	val updatedAt: String,
+
+	@SerialName("profilePhotoUrl")
+	val profilePhotoUrl: String? = null,
+
+	@SerialName("hasPassword")
+	val hasPassword: Boolean = true,
+
+	@SerialName("firebaseLinked")
+	val firebaseLinked: Boolean = false,
+
+	@SerialName("linkedProviders")
+	val linkedProviders: List<String> = emptyList(),
 ) {
 
 	fun toDomain() = User(
         userId = id,
         name = name,
-        email = email
+        email = email,
+        profilePhotoUrl = profilePhotoUrl,
+        hasPassword = hasPassword,
+        firebaseLinked = firebaseLinked,
+        linkedProviders = linkedProviders,
     )
 
 	fun toDomainWithToken() = UserWithToken(
