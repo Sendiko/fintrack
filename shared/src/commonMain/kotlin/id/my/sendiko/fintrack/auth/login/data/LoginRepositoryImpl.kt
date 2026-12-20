@@ -68,6 +68,10 @@ class LoginRepositoryImpl(
         prefs.setProfilePhotoUrl(profilePhotoUrl)
     }
 
+    override suspend fun setOnboardingPending(pending: Boolean) {
+        prefs.setOnboardingPending(pending)
+    }
+
     override suspend fun postFcmToken(
         token: String,
         deviceName: String,

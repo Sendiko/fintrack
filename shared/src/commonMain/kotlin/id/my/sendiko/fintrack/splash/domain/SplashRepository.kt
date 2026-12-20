@@ -4,4 +4,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface SplashRepository {
     fun getToken(): Flow<String>
+    fun isOnboardingPending(): Flow<Boolean>
 }

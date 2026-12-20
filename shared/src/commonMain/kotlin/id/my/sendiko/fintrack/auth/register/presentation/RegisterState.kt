@@ -13,5 +13,6 @@ data class RegisterState(
     val isError: Boolean = false,
     val isSuccess: Boolean = false,
     val navigateToDashboard: Boolean = false,
+    val navigateToOnboarding: Boolean = false,
     val message: String = ""
 )

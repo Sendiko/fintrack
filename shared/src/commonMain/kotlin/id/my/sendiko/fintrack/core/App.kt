@@ -48,11 +48,14 @@ import id.my.sendiko.fintrack.core.navigation.ListCategoryDestination
 import id.my.sendiko.fintrack.core.navigation.ListTransactionDestination
 import id.my.sendiko.fintrack.core.navigation.ListWalletDestination
 import id.my.sendiko.fintrack.core.navigation.LoginDestination
+import id.my.sendiko.fintrack.core.navigation.OnboardingDestination
 import id.my.sendiko.fintrack.core.navigation.ProfileDestination
 import id.my.sendiko.fintrack.core.navigation.RegisterDestination
 import id.my.sendiko.fintrack.core.navigation.SplashDestination
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardScreen
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
+import id.my.sendiko.fintrack.onboarding.presentation.OnboardingScreen
+import id.my.sendiko.fintrack.onboarding.presentation.OnboardingViewModel
 import id.my.sendiko.fintrack.profile.presentation.ProfileScreen
 import id.my.sendiko.fintrack.profile.presentation.ProfileViewModel
 import id.my.sendiko.fintrack.splash.presentation.SplashScreen
@@ -109,6 +112,7 @@ fun App() {
             val isAuthOrSplash = currentDestination.hasRoute<SplashDestination>() ||
                 currentDestination.hasRoute<LoginDestination>() ||
                 currentDestination.hasRoute<RegisterDestination>() ||
+                currentDestination.hasRoute<OnboardingDestination>() ||
                 currentDestination.hasRoute<ChangePasswordDestination>()
             if (isAuthOrSplash) return@LaunchedEffect
 
@@ -184,7 +188,7 @@ fun App() {
                         state = state,
                         onEvent = viewModel::onEvent,
                         onNavigate = { destination ->
-                            if (destination is DashboardDestination) {
+                            if (destination is DashboardDestination || destination is OnboardingDestination) {
                                 navController.navigate(destination) {
                                     popUpTo(0)
                                 }
@@ -202,12 +206,26 @@ fun App() {
                         state = state,
                         onEvent = viewModel::onEvent,
                         onNavigate = { destination ->
-                            if (destination is DashboardDestination) {
+                            if (destination is DashboardDestination || destination is OnboardingDestination) {
                                 navController.navigate(destination) {
-                                    popUpTo<LoginDestination> { inclusive = true }
+                                    popUpTo(0)
                                 }
                             } else {
                                 navController.navigate(destination)
+                            }
+                        }
+                    )
+                }
+                composable<OnboardingDestination> {
+                    val viewModel = koinViewModel<OnboardingViewModel>()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+
+                    OnboardingScreen(
+                        state = state,
+                        onEvent = viewModel::onEvent,
+                        onNavigate = { destination ->
+                            navController.navigate(destination) {
+                                popUpTo(0)
                             }
                         }
                     )

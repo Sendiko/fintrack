@@ -20,6 +20,7 @@ class PreferencesRepositoryImpl(
     private val profilePhotoUrlKey = stringPreferencesKey("profile_photo_url")
     private val fcmTokenKey = stringPreferencesKey("fcm_token")
     private val budgetAlertEnabledKey = booleanPreferencesKey("budget_alert_enabled")
+    private val onboardingPendingKey = booleanPreferencesKey("onboarding_pending")
 
     override suspend fun setToken(token: String) {
         dataStore.edit { prefs ->
@@ -113,6 +114,18 @@ class PreferencesRepositoryImpl(
     override fun getBudgetAlertEnabled(): Flow<Boolean> {
         return dataStore.data.map { prefs ->
             prefs[budgetAlertEnabledKey] ?: false
+        }
+    }
+
+    override suspend fun setOnboardingPending(pending: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[onboardingPendingKey] = pending
+        }
+    }
+
+    override fun isOnboardingPending(): Flow<Boolean> {
+        return dataStore.data.map { prefs ->
+            prefs[onboardingPendingKey] ?: false
         }
     }
 

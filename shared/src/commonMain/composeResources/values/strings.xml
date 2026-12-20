@@ -361,4 +361,46 @@
     <string name="unlink_google_dialog_message">Anda tetap dapat masuk menggunakan nama pengguna dan kata sandi.</string>
     <string name="unlink_google_success">Akun Google berhasil diputuskan.</string>
 
+    <!--  Strings for Onboarding  -->
+    <string name="onboarding_step_indicator">Langkah %1$d dari %2$d</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_skip_step">Lewati langkah ini</string>
+    <string name="onboarding_next">Lanjut</string>
+    <string name="onboarding_finish">Mulai Sekarang</string>
+    <string name="onboarding_skip_and_start">Lewati &amp; Mulai</string>
+    <string name="onboarding_save_and_start">Simpan &amp; Mulai</string>
+    <string name="onboarding_optional_badge">Opsional</string>
+
+    <string name="onboarding_wallet_title">Buat Dompet Pertama Anda</string>
+    <string name="onboarding_wallet_subtitle">Tambahkan dompet tunai, rekening bank, atau e-wallet agar saldo Anda langsung terlacak.</string>
+    <string name="onboarding_wallet_quick_pick">Pilih Cepat</string>
+    <string name="onboarding_wallet_preset_cash">Tunai</string>
+    <string name="onboarding_wallet_preset_bank">Bank</string>
+    <string name="onboarding_wallet_preset_ewallet">E-Wallet</string>
+    <string name="onboarding_wallet_default_purpose">Harian</string>
+    <string name="onboarding_wallet_add_button">Tambah Dompet</string>
+    <string name="onboarding_wallet_add_another">Tambah dompet lain (opsional)</string>
+    <string name="onboarding_wallet_added_title">Dompet Tersimpan (%1$d)</string>
+    <string name="onboarding_wallet_name_required">Masukkan nama dompet terlebih dahulu.</string>
+    <string name="onboarding_wallet_created">Dompet "%1$s" berhasil ditambahkan.</string>
+    <string name="onboarding_wallet_add_and_next">Simpan &amp; Lanjut</string>
+
+    <string name="onboarding_category_title">Pilih Kategori Awal</string>
+    <string name="onboarding_category_subtitle">Pilih kategori yang sering Anda gunakan atau buat kategori kustom sendiri.</string>
+    <string name="onboarding_category_selected_count">%1$d kategori dipilih</string>
+    <string name="onboarding_category_add_custom">Kategori Kustom</string>
+    <string name="onboarding_category_custom_dialog_title">Buat Kategori Kustom</string>
+    <string name="onboarding_category_custom_add">Tambahkan</string>
+    <string name="onboarding_category_save_and_next">Simpan %1$d Kategori &amp; Lanjut</string>
+
+    <string name="onboarding_budget_title">Atur Anggaran Pertama</string>
+    <string name="onboarding_budget_subtitle">Tentukan batas pengeluaran untuk menjaga keuangan tetap terkendali. Anda bisa mengaturnya nanti.</string>
+    <string name="onboarding_budget_no_wallet_title">Belum ada dompet</string>
+    <string name="onboarding_budget_no_wallet_desc">Anggaran perlu dihubungkan ke sebuah dompet. Buat dompet dulu atau langsung mulai ke beranda.</string>
+    <string name="onboarding_budget_create_wallet_cta">Buat Dompet</string>
+    <string name="onboarding_budget_amount_hint">Contoh: 2000000</string>
+    <string name="onboarding_budget_amount_required">Masukkan nominal anggaran lebih dari 0.</string>
+    <string name="onboarding_budget_wallet_required">Pilih dompet untuk anggaran ini.</string>
+    <string name="onboarding_budget_quick_amounts">Nominal Cepat</string>
+
 </resources>

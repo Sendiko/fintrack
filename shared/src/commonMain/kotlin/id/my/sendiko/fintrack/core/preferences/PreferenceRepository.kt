@@ -34,4 +34,8 @@ interface PreferenceRepository {
 
     fun getBudgetAlertEnabled(): Flow<Boolean>
 
+    suspend fun setOnboardingPending(pending: Boolean)
+
+    fun isOnboardingPending(): Flow<Boolean>
+
 }

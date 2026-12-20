@@ -16,6 +16,7 @@ import fintrack.composeapp.generated.resources.app_name
 import fintrack.composeapp.generated.resources.fintrack_blue
 import id.my.sendiko.fintrack.core.navigation.DashboardDestination
 import id.my.sendiko.fintrack.core.navigation.LoginDestination
+import id.my.sendiko.fintrack.core.navigation.OnboardingDestination
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import kotlinx.coroutines.delay
@@ -30,13 +31,13 @@ fun SplashScreen(
     onNavigate: (Any) -> Unit
 ) {
 
-    LaunchedEffect(state.token) {
-        if (state.token.isBlank()) {
-            delay(1.seconds)
-            onNavigate(LoginDestination)
-        } else {
-            delay(1.seconds)
-            onNavigate(DashboardDestination)
+    LaunchedEffect(state.isLoaded) {
+        if (!state.isLoaded) return@LaunchedEffect
+        delay(1.seconds)
+        when {
+            state.token.isBlank() -> onNavigate(LoginDestination)
+            state.isOnboardingPending -> onNavigate(OnboardingDestination)
+            else -> onNavigate(DashboardDestination)
         }
     }
 

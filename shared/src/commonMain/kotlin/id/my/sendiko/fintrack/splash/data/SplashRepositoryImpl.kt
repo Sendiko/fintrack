@@ -11,4 +11,8 @@ class SplashRepositoryImpl(
         return preferences.getToken()
     }
 
+    override fun isOnboardingPending(): Flow<Boolean> {
+        return preferences.isOnboardingPending()
+    }
+
 }

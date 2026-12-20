@@ -62,6 +62,7 @@ import fintrack.composeapp.generated.resources.youre_in_charge
 import id.my.sendiko.fintrack.auth.core.presentation.components.GoogleSignInButton
 import id.my.sendiko.fintrack.core.navigation.ChangePasswordDestination
 import id.my.sendiko.fintrack.core.navigation.DashboardDestination
+import id.my.sendiko.fintrack.core.navigation.OnboardingDestination
 import id.my.sendiko.fintrack.core.navigation.RegisterDestination
 import id.my.sendiko.fintrack.core.presentation.NotificationBox
 import id.my.sendiko.fintrack.core.presentation.textfields.BaseTextField
@@ -89,6 +90,13 @@ fun LoginScreen(
         if (state.isSuccess) {
             delay(1.seconds)
             onNavigate(DashboardDestination)
+        }
+    }
+
+    LaunchedEffect(state.navigateToOnboarding) {
+        if (state.navigateToOnboarding) {
+            delay(1.seconds)
+            onNavigate(OnboardingDestination)
         }
     }
 

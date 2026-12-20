@@ -13,7 +13,7 @@ data class NotificationPrefDto(
 	val lunchTime: String,
 
 	@SerialName("createdAt")
-	val createdAt: String,
+	val createdAt: String? = null,
 
 	@SerialName("timezone")
 	val timezone: String,
@@ -28,14 +28,14 @@ data class NotificationPrefDto(
 	val monthlyAnalysisEnabled: Boolean,
 
 	@SerialName("id")
-	val id: String,
+	val id: String? = null,
 
 	@SerialName("userId")
-	val userId: String,
+	val userId: String = "",
 
 	@SerialName("monthlyAnalysisTime")
 	val monthlyAnalysisTime: String,
 
 	@SerialName("updatedAt")
-	val updatedAt: String
+	val updatedAt: String? = null
 )

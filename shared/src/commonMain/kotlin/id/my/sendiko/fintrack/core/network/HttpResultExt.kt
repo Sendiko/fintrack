@@ -53,6 +53,12 @@ suspend inline fun <reified T> responseToResult(
             } catch (e: NoTransformationFoundException) {
                 e.printStackTrace()
                 Result.Error(DataError.Remote.Serialization)
+            } catch (e: JsonConvertException) {
+                e.printStackTrace()
+                Result.Error(DataError.Remote.Serialization)
+            } catch (e: SerializationException) {
+                e.printStackTrace()
+                Result.Error(DataError.Remote.Serialization)
             }
         }
         else -> Result.Error(parseError(response, response.status.value))

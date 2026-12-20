@@ -13,9 +13,14 @@ class SplashViewModel(
 ) : ViewModel() {
 
     private val _token = repository.getToken()
+    private val _onboardingPending = repository.isOnboardingPending()
     private val _state = MutableStateFlow(SplashState())
-    val state = combine(_token, _state) { token, state ->
-        state.copy(token = token)
+    val state = combine(_token, _onboardingPending, _state) { token, isOnboardingPending, state ->
+        state.copy(
+            token = token,
+            isOnboardingPending = isOnboardingPending,
+            isLoaded = true,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SplashState())
 
 }

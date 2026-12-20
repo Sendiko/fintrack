@@ -56,6 +56,7 @@ class LoginViewModel(
                 passwordError = "",
                 isLoading = false,
                 isSuccess = false,
+                navigateToOnboarding = false,
                 isError = false,
                 message = ""
             )
@@ -93,6 +94,7 @@ class LoginViewModel(
                     username = result.data.name,
                     profilePhotoUrl = result.data.profilePhotoUrl,
                 )
+                repository.setOnboardingPending(false)
                 val pendingToken = state.value.pendingLinkIdToken
                 val linkedMessage = if (!pendingToken.isNullOrBlank()) {
                     var linked = false
@@ -136,18 +138,20 @@ class LoginViewModel(
                 is Result.Success -> {
                     val idToken = tokenResult.data
                     repository.loginWithFirebase(idToken)
-                        .onSuccess { (result, _) ->
+                        .onSuccess { (result, isNewUser) ->
                             repository.saveUser(
                                 userId = result.data.userId,
                                 token = result.token,
                                 username = result.data.name,
                                 profilePhotoUrl = result.data.profilePhotoUrl,
                             )
+                            repository.setOnboardingPending(isNewUser)
                             registerFcmToken()
                             _state.update {
                                 it.copy(
                                     isLoading = false,
-                                    isSuccess = true,
+                                    isSuccess = !isNewUser,
+                                    navigateToOnboarding = isNewUser,
                                     pendingLinkIdToken = null,
                                     showLinkAccountDialog = false,
                                     message = getString(Res.string.welcome_user, result.data.name),

@@ -41,6 +41,7 @@ import id.my.sendiko.fintrack.core.sync.SyncManager
 import id.my.sendiko.fintrack.dashboard.data.DashboardRepositoryImpl
 import id.my.sendiko.fintrack.dashboard.domain.DashboardRepository
 import id.my.sendiko.fintrack.dashboard.presentation.DashboardViewModel
+import id.my.sendiko.fintrack.onboarding.presentation.OnboardingViewModel
 import id.my.sendiko.fintrack.profile.data.ProfileRepositoryImpl
 import id.my.sendiko.fintrack.profile.data.datasource.ProfileDataSource
 import id.my.sendiko.fintrack.profile.data.datasource.ProfileDataSourceImpl
@@ -106,6 +107,7 @@ val sharedModule = module {
     factory { SplashViewModel(get()) }
     factory { RegisterViewModel(get(), get(), get(), get()) }
     factory { LoginViewModel(get(), get(), get()) }
+    factory { OnboardingViewModel(get(), get(), get(), get()) }
     factory { ChangePasswordViewModel(get()) }
     factory { DashboardViewModel(get()) }
     factory { ProfileViewModel(get(), get(), get()) }

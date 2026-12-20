@@ -141,14 +141,16 @@ fun DashboardScreen(
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                items(state.wallets) { wallet ->
+                                items(
+                                    items = state.wallets,
+                                    key = { it.id }
+                                ) { wallet ->
                                     WalletCard(
-                                        walletType = WalletType.valueOf(wallet.type.uppercase()),
+                                        walletType = WalletType.fromRaw(wallet.type),
                                         name = wallet.name,
                                         number = wallet.number,
                                         balanceAmount = wallet.amount
                                     )
-
                                 }
                             }
                             return@item

@@ -81,6 +81,7 @@ object HttpClientFactory {
                         preferences.setUserId("")
                         preferences.setUsername("")
                         preferences.setProfilePhotoUrl(null)
+                        preferences.setOnboardingPending(false)
                     }
                 }
             }

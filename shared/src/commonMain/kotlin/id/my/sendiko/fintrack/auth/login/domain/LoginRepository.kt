@@ -20,6 +20,8 @@ interface LoginRepository {
         profilePhotoUrl: String? = null,
     )
 
+    suspend fun setOnboardingPending(pending: Boolean)
+
     suspend fun postFcmToken(
         token: String,
         deviceName: String,

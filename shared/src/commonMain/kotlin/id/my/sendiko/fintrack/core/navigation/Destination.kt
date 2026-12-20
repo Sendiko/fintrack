@@ -12,6 +12,9 @@ data object RegisterDestination
 data object LoginDestination
 
 @Serializable
+data object OnboardingDestination
+
+@Serializable
 data object ChangePasswordDestination
 
 @Serializable

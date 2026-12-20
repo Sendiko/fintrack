@@ -61,6 +61,7 @@ class DashboardRepositoryImpl(
         prefs.setUserId("")
         prefs.setUsername("")
         prefs.setProfilePhotoUrl(null)
+        prefs.setOnboardingPending(false)
     }
 
 }

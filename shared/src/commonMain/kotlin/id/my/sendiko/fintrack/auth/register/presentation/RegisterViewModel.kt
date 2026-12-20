@@ -57,6 +57,7 @@ class RegisterViewModel(
                 isLoading = false,
                 isSuccess = false,
                 navigateToDashboard = false,
+                navigateToOnboarding = false,
                 isError = false,
                 message = ""
             )
@@ -72,12 +73,33 @@ class RegisterViewModel(
                 password = state.value.password
             )
                 .onSuccess { result ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            isSuccess = true,
-                            message = getString(Res.string.hello_user, result.name)
+                    loginRepository.login(
+                        username = state.value.username,
+                        password = state.value.password,
+                    ).onSuccess { loginResult ->
+                        loginRepository.saveUser(
+                            userId = loginResult.data.userId,
+                            token = loginResult.token,
+                            username = loginResult.data.name,
+                            profilePhotoUrl = loginResult.data.profilePhotoUrl,
                         )
+                        loginRepository.setOnboardingPending(true)
+                        registerFcmToken()
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                navigateToOnboarding = true,
+                                message = getString(Res.string.welcome_user, loginResult.data.name),
+                            )
+                        }
+                    }.onError {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                isSuccess = true,
+                                message = getString(Res.string.hello_user, result.name),
+                            )
+                        }
                     }
                 }
                 .onError { error ->
@@ -99,18 +121,20 @@ class RegisterViewModel(
             when (val tokenResult = socialAuthService.signInAndGetIdToken(SocialAuthProvider.GOOGLE)) {
                 is Result.Success -> {
                     loginRepository.loginWithFirebase(tokenResult.data)
-                        .onSuccess { (result, _) ->
+                        .onSuccess { (result, isNewUser) ->
                             loginRepository.saveUser(
                                 userId = result.data.userId,
                                 token = result.token,
                                 username = result.data.name,
                                 profilePhotoUrl = result.data.profilePhotoUrl,
                             )
+                            loginRepository.setOnboardingPending(isNewUser)
                             registerFcmToken()
                             _state.update {
                                 it.copy(
                                     isLoading = false,
-                                    navigateToDashboard = true,
+                                    navigateToDashboard = !isNewUser,
+                                    navigateToOnboarding = isNewUser,
                                     message = getString(Res.string.welcome_user, result.data.name),
                                 )
                             }
