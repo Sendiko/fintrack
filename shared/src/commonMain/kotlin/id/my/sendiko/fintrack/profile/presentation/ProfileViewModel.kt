@@ -2,6 +2,12 @@ package id.my.sendiko.fintrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.google_sign_in_not_configured
+import fintrack.composeapp.generated.resources.link_account_success
+import fintrack.composeapp.generated.resources.profile_photo_removed
+import fintrack.composeapp.generated.resources.profile_photo_updated
+import fintrack.composeapp.generated.resources.unlink_google_success
 import id.my.sendiko.fintrack.core.auth.SocialAuthError
 import id.my.sendiko.fintrack.core.auth.SocialAuthProvider
 import id.my.sendiko.fintrack.core.auth.SocialAuthService
@@ -17,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class ProfileViewModel(
     private val repository: ProfileRepository,
@@ -125,7 +132,7 @@ class ProfileViewModel(
                         it.copy(
                             isUploadingPhoto = false,
                             user = updatedUser,
-                            message = "Profile photo updated.",
+                            message = getString(Res.string.profile_photo_updated),
                         )
                     }
                 }
@@ -154,7 +161,7 @@ class ProfileViewModel(
                         it.copy(
                             isUploadingPhoto = false,
                             user = updatedUser,
-                            message = "Profile photo removed.",
+                            message = getString(Res.string.profile_photo_removed),
                         )
                     }
                 }
@@ -181,7 +188,7 @@ class ProfileViewModel(
                             _state.update {
                                 it.copy(
                                     isUpdatingSocialLink = false,
-                                    message = "Google account linked successfully.",
+                                    message = getString(Res.string.link_account_success),
                                 )
                             }
                         }
@@ -203,7 +210,7 @@ class ProfileViewModel(
                     } else {
                         val msg = when (error) {
                             SocialAuthError.NotConfigured ->
-                                "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                                getString(Res.string.google_sign_in_not_configured)
                             is SocialAuthError.Failed -> error.message
                             SocialAuthError.Cancelled -> ""
                         }
@@ -230,7 +237,7 @@ class ProfileViewModel(
                     _state.update {
                         it.copy(
                             isUpdatingSocialLink = false,
-                            message = "Google account unlinked.",
+                            message = getString(Res.string.unlink_google_success),
                         )
                     }
                 }

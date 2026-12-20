@@ -29,6 +29,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.relative_days_ago
+import fintrack.composeapp.generated.resources.relative_today
+import fintrack.composeapp.generated.resources.relative_yesterday
 import id.my.sendiko.fintrack.category.core.domain.model.Category
 import id.my.sendiko.fintrack.core.presentation.icon.CategoryIcon
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah
@@ -49,6 +53,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -215,6 +220,7 @@ fun TransactionCard(
     }
 }
 
+@Composable
 fun Instant.toRelativeDateTimeString(
     now: Instant = Clock.System.now(),
     timeZone: TimeZone = TimeZone.currentSystemDefault()
@@ -232,9 +238,9 @@ fun Instant.toRelativeDateTimeString(
     val timeStr = targetDateTime.format(time24hFormat)
 
     val relativeDay = when (daysAgo) {
-        0 -> "Today"
-        1 -> "Yesterday"
-        in 2..Int.MAX_VALUE -> "$daysAgo days ago"
+        0 -> stringResource(Res.string.relative_today)
+        1 -> stringResource(Res.string.relative_yesterday)
+        in 2..Int.MAX_VALUE -> stringResource(Res.string.relative_days_ago, daysAgo)
         else -> "${targetDateTime.date}" // Fallback for future dates
     }
 

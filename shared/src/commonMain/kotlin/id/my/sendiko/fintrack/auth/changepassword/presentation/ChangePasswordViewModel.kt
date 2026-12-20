@@ -2,6 +2,8 @@ package id.my.sendiko.fintrack.auth.changepassword.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.account_verified
 import id.my.sendiko.fintrack.auth.changepassword.data.ChangePasswordRepositoryImpl
 import id.my.sendiko.fintrack.core.network.utils.asUiText
 import id.my.sendiko.fintrack.core.network.utils.onError
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class ChangePasswordViewModel(
     private val repository: ChangePasswordRepositoryImpl
@@ -77,7 +80,7 @@ class ChangePasswordViewModel(
                         it.copy(
                             userId = result.userId,
                             isLoading = false,
-                            message = "Account verified."
+                            message = getString(Res.string.account_verified)
                         )
                     }
                 }

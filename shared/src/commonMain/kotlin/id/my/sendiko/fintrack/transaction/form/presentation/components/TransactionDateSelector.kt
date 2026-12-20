@@ -30,6 +30,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.date_today_with_date
+import fintrack.composeapp.generated.resources.date_yesterday_with_date
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.icon
 import id.my.sendiko.fintrack.core.presentation.theme.surface
@@ -43,6 +46,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 private val dateDisplayFormat = LocalDate.Format {
@@ -70,8 +74,8 @@ fun TransactionDateSelector(
         .date
     val formattedDate = dateTime.date.format(dateDisplayFormat)
     val dateLabel = when (dateTime.date.daysUntil(today)) {
-        0 -> "Today, $formattedDate"
-        1 -> "Yesterday, $formattedDate"
+        0 -> stringResource(Res.string.date_today_with_date, formattedDate)
+        1 -> stringResource(Res.string.date_yesterday_with_date, formattedDate)
         else -> formattedDate
     }
     val timeLabel = dateTime.format(time24hFormat)

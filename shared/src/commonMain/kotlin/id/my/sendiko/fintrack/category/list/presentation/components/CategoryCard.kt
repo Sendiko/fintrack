@@ -30,6 +30,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.category_spent_this_month
+import fintrack.composeapp.generated.resources.delete_category_desc
+import fintrack.composeapp.generated.resources.edit_category_desc
 import id.my.sendiko.fintrack.category.core.domain.model.CategoryWithTransactions
 import id.my.sendiko.fintrack.core.presentation.icon.CategoryIcon
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah
@@ -40,6 +44,7 @@ import id.my.sendiko.fintrack.transaction.core.domain.model.Transaction
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 @Composable
@@ -55,7 +60,6 @@ fun CategoryCard(
     }
     val totalSpent = thisMonthTransactions.sumOf { it.amount.toDouble() }
     val transactionCount = thisMonthTransactions.size
-    val txnLabel = if (transactionCount == 1) "txn" else "txns"
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -120,7 +124,7 @@ fun CategoryCard(
                 Spacer(modifier = Modifier.height(2.dp))
 
                 Text(
-                    text = "spent this mo • $transactionCount $txnLabel",
+                    text = stringResource(Res.string.category_spent_this_month, transactionCount),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = icon,
                         fontSize = 13.sp,
@@ -142,7 +146,7 @@ fun CategoryCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Edit ${category.name}",
+                        contentDescription = stringResource(Res.string.edit_category_desc, category.name),
                         tint = icon,
                         modifier = Modifier.size(21.dp),
                     )
@@ -154,7 +158,7 @@ fun CategoryCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete ${category.name}",
+                        contentDescription = stringResource(Res.string.delete_category_desc, category.name),
                         tint = icon,
                         modifier = Modifier.size(21.dp),
                     )

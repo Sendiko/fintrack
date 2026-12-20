@@ -2,6 +2,10 @@ package id.my.sendiko.fintrack.auth.register.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.google_sign_in_not_configured
+import fintrack.composeapp.generated.resources.hello_user
+import fintrack.composeapp.generated.resources.welcome_user
 import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.auth.register.domain.RegisterRepository
 import id.my.sendiko.fintrack.core.auth.SocialAuthError
@@ -19,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.seconds
 
 class RegisterViewModel(
@@ -71,7 +76,7 @@ class RegisterViewModel(
                         it.copy(
                             isLoading = false,
                             isSuccess = true,
-                            message = "Hello, ${result.name}!"
+                            message = getString(Res.string.hello_user, result.name)
                         )
                     }
                 }
@@ -106,7 +111,7 @@ class RegisterViewModel(
                                 it.copy(
                                     isLoading = false,
                                     navigateToDashboard = true,
-                                    message = "Welcome, ${result.data.name}!",
+                                    message = getString(Res.string.welcome_user, result.data.name),
                                 )
                             }
                         }
@@ -129,7 +134,7 @@ class RegisterViewModel(
                     }
                     val message = when (error) {
                         SocialAuthError.NotConfigured ->
-                            "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                            getString(Res.string.google_sign_in_not_configured)
                         is SocialAuthError.Failed -> error.message
                         SocialAuthError.Cancelled -> ""
                     }

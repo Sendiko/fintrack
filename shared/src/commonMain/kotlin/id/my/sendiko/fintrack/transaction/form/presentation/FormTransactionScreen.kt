@@ -57,6 +57,7 @@ import fintrack.composeapp.generated.resources.cancel
 import fintrack.composeapp.generated.resources.choose_category_label
 import fintrack.composeapp.generated.resources.choose_wallet_label
 import fintrack.composeapp.generated.resources.confirm
+import fintrack.composeapp.generated.resources.copy_raw_ocr_text_desc
 import fintrack.composeapp.generated.resources.create
 import fintrack.composeapp.generated.resources.create_expense_title
 import fintrack.composeapp.generated.resources.create_income_title
@@ -399,7 +400,7 @@ fun FormTransactionScreen(
                                         copyOcrText(state.rawOcrText)
                                         onOcrTextCopied()
                                     },
-                                    contentDescription = "Copy raw OCR text"
+                                    contentDescription = stringResource(Res.string.copy_raw_ocr_text_desc)
                                 )
                             }
                             if (state.transactionId.isNotBlank()) {

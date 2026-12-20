@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.all_label
+import fintrack.composeapp.generated.resources.filter_expense_label
+import fintrack.composeapp.generated.resources.filter_income_label
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.greenApproved
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
@@ -55,11 +57,13 @@ fun TransactionTypeFilter(
     onTypeSelected: (TransactionType?) -> Unit,
 ) {
     val allLabel = stringResource(Res.string.all_label)
-    val options = remember(allLabel) {
+    val expenseLabel = stringResource(Res.string.filter_expense_label)
+    val incomeLabel = stringResource(Res.string.filter_income_label)
+    val options = remember(allLabel, expenseLabel, incomeLabel) {
         listOf(
             FilterOption(type = null, label = allLabel),
-            FilterOption(type = EXPENSE, label = EXPENSE.name),
-            FilterOption(type = INCOME, label = INCOME.name),
+            FilterOption(type = EXPENSE, label = expenseLabel),
+            FilterOption(type = INCOME, label = incomeLabel),
         )
     }
     val selectedIndex = options.indexOfFirst { it.type == selectedType }.coerceAtLeast(0)

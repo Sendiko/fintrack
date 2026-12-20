@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import fintrack.composeapp.generated.resources.Res
 import fintrack.composeapp.generated.resources.contactless_icon_desc
 import fintrack.composeapp.generated.resources.ic_contactless
+import fintrack.composeapp.generated.resources.wallet_type_card
+import fintrack.composeapp.generated.resources.wallet_type_cash
+import fintrack.composeapp.generated.resources.wallet_type_e_money
 import id.my.sendiko.fintrack.core.presentation.rupiah.toRupiah
 import id.my.sendiko.fintrack.core.presentation.theme.FinTrackTheme
 import id.my.sendiko.fintrack.core.presentation.theme.greenApproved
@@ -97,7 +100,11 @@ fun WalletCard(
                         modifier = Modifier.weight(1f, fill = false),
                     ) {
                         Text(
-                            text = walletType.name,
+                            text = when (walletType) {
+                                CARD -> stringResource(Res.string.wallet_type_card)
+                                E_MONEY -> stringResource(Res.string.wallet_type_e_money)
+                                CASH -> stringResource(Res.string.wallet_type_cash)
+                            },
                             color = utilityWhite.copy(alpha = 0.7f),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,

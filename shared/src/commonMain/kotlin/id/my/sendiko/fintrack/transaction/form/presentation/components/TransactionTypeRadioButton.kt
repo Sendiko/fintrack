@@ -14,10 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.expense_label
+import fintrack.composeapp.generated.resources.income_label
 import id.my.sendiko.fintrack.core.presentation.theme.primaryOrange
 import id.my.sendiko.fintrack.core.presentation.theme.secondaryBlue
 import id.my.sendiko.fintrack.core.presentation.theme.utilityWhite
 import id.my.sendiko.fintrack.transaction.core.domain.model.TransactionType
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TransactionTypeRadioButton(
@@ -53,7 +57,10 @@ fun TransactionTypeRadioButton(
                 )
             )
             Text(
-                text = type.name,
+                text = when (type) {
+                    TransactionType.INCOME -> stringResource(Res.string.income_label)
+                    TransactionType.EXPENSE -> stringResource(Res.string.expense_label)
+                },
                 style = MaterialTheme.typography.bodyLarge
             )
         }

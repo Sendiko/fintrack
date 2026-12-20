@@ -7,6 +7,50 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:919061215755:android:2762d0e91e691e3605a50e",
+        "android_client_info": {
+          "package_name": "dev.sendiko.fintrack"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "919061215755-isif466h1forbhlh80cvhnli18qun8go.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.sendiko.fintrack",
+            "certificate_hash": "30cb0be1d6ea9ec0ec35fd11dc819a8df9c41dc0"
+          }
+        },
+        {
+          "client_id": "919061215755-i0ekndgtm2f7rdo4cd5unubhbf9atlf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvHWMp_zAcDaYLWkAoVLtf0QJ1rYXNZlU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "919061215755-i0ekndgtm2f7rdo4cd5unubhbf9atlf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "919061215755-h7k3mg74uu82tonts2s9qmbfmvf1v1vf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "id.my.sendiko.fintrack"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:919061215755:android:a1240b0f021a0c9c05a50e",
         "android_client_info": {
           "package_name": "id.my.sendiko.fintrack"

@@ -2,6 +2,10 @@ package id.my.sendiko.fintrack.auth.login.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fintrack.composeapp.generated.resources.Res
+import fintrack.composeapp.generated.resources.google_sign_in_not_configured
+import fintrack.composeapp.generated.resources.welcome_user
+import fintrack.composeapp.generated.resources.welcome_user_google_linked
 import id.my.sendiko.fintrack.auth.login.domain.LoginRepository
 import id.my.sendiko.fintrack.core.auth.SocialAuthError
 import id.my.sendiko.fintrack.core.auth.SocialAuthProvider
@@ -19,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.seconds
 
 class LoginViewModel(
@@ -105,9 +110,9 @@ class LoginViewModel(
                         pendingLinkIdToken = if (!pendingToken.isNullOrBlank()) null else it.pendingLinkIdToken,
                         showLinkAccountDialog = false,
                         message = if (linkedMessage) {
-                            "Welcome, ${result.data.name}! Google account linked."
+                            getString(Res.string.welcome_user_google_linked, result.data.name)
                         } else {
-                            "Welcome, ${result.data.name}!"
+                            getString(Res.string.welcome_user, result.data.name)
                         }
                     )
                 }
@@ -145,7 +150,7 @@ class LoginViewModel(
                                     isSuccess = true,
                                     pendingLinkIdToken = null,
                                     showLinkAccountDialog = false,
-                                    message = "Welcome, ${result.data.name}!",
+                                    message = getString(Res.string.welcome_user, result.data.name),
                                 )
                             }
                         }
@@ -187,7 +192,7 @@ class LoginViewModel(
                     }
                     val message = when (error) {
                         SocialAuthError.NotConfigured ->
-                            "Google Sign-In is not configured yet. Please complete Firebase OAuth setup."
+                            getString(Res.string.google_sign_in_not_configured)
                         is SocialAuthError.Failed -> error.message
                         SocialAuthError.Cancelled -> ""
                     }
