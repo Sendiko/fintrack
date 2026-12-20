@@ -14,6 +14,7 @@ data class DashboardState(
     val userId: String = "",
     val username: String = "",
     val email: String = "",
+    val profilePhotoUrl: String? = null,
     val totalBalance: Double = 0.0,
     val topCategory: List<TopCategory> = emptyList(),
     val wallets: List<Wallet> = emptyList(),

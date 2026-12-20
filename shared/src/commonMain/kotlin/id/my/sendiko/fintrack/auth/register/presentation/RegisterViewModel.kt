@@ -99,6 +99,7 @@ class RegisterViewModel(
                                 userId = result.data.userId,
                                 token = result.token,
                                 username = result.data.name,
+                                profilePhotoUrl = result.data.profilePhotoUrl,
                             )
                             registerFcmToken()
                             _state.update {

@@ -80,6 +80,7 @@ object HttpClientFactory {
                         preferences.setToken("")
                         preferences.setUserId("")
                         preferences.setUsername("")
+                        preferences.setProfilePhotoUrl(null)
                     }
                 }
             }

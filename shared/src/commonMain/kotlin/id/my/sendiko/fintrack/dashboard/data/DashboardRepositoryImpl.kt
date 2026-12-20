@@ -41,11 +41,16 @@ class DashboardRepositoryImpl(
     }
 
     override fun getUser(): Flow<User> {
-        return combine(prefs.getUserId(), prefs.getUsername()) { userId, username ->
+        return combine(
+            prefs.getUserId(),
+            prefs.getUsername(),
+            prefs.getProfilePhotoUrl(),
+        ) { userId, username, profilePhotoUrl ->
             User(
                 userId = userId,
                 name = username,
-                email = ""
+                email = "",
+                profilePhotoUrl = profilePhotoUrl,
             )
         }
     }
@@ -55,6 +60,7 @@ class DashboardRepositoryImpl(
         prefs.setToken("")
         prefs.setUserId("")
         prefs.setUsername("")
+        prefs.setProfilePhotoUrl(null)
     }
 
 }

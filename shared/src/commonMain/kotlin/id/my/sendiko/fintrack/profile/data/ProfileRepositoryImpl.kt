@@ -37,7 +37,10 @@ class ProfileRepositoryImpl(
 
     override suspend fun getUser(id: String): Result<UserWithCategoriesWallets, DataError.Remote> {
         return when (val response = dataSource.getUser(id)) {
-            is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Success -> {
+                prefs.setProfilePhotoUrl(response.data.user.profilePhotoUrl)
+                Result.Success(response.data.user.toDomain())
+            }
             is Result.Error -> Result.Error(response.error)
         }
     }
@@ -47,7 +50,10 @@ class ProfileRepositoryImpl(
         photo: PickedPhoto,
     ): Result<UserWithCategoriesWallets, DataError.Remote> {
         return when (val response = dataSource.uploadProfilePhoto(id, photo)) {
-            is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Success -> {
+                prefs.setProfilePhotoUrl(response.data.user.profilePhotoUrl)
+                Result.Success(response.data.user.toDomain())
+            }
             is Result.Error -> Result.Error(response.error)
         }
     }
@@ -56,7 +62,10 @@ class ProfileRepositoryImpl(
         id: String,
     ): Result<UserWithCategoriesWallets, DataError.Remote> {
         return when (val response = dataSource.deleteProfilePhoto(id)) {
-            is Result.Success -> Result.Success(response.data.user.toDomain())
+            is Result.Success -> {
+                prefs.setProfilePhotoUrl(response.data.user.profilePhotoUrl)
+                Result.Success(response.data.user.toDomain())
+            }
             is Result.Error -> Result.Error(response.error)
         }
     }
@@ -151,6 +160,7 @@ class ProfileRepositoryImpl(
         prefs.setToken("")
         prefs.setUserId("")
         prefs.setUsername("")
+        prefs.setProfilePhotoUrl(null)
     }
 
 }

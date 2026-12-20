@@ -85,7 +85,8 @@ class LoginViewModel(
                 repository.saveUser(
                     userId = result.data.userId,
                     token = result.token,
-                    username = result.data.name
+                    username = result.data.name,
+                    profilePhotoUrl = result.data.profilePhotoUrl,
                 )
                 val pendingToken = state.value.pendingLinkIdToken
                 val linkedMessage = if (!pendingToken.isNullOrBlank()) {
@@ -135,6 +136,7 @@ class LoginViewModel(
                                 userId = result.data.userId,
                                 token = result.token,
                                 username = result.data.name,
+                                profilePhotoUrl = result.data.profilePhotoUrl,
                             )
                             registerFcmToken()
                             _state.update {

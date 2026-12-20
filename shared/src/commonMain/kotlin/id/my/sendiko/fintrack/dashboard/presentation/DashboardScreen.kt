@@ -96,6 +96,7 @@ fun DashboardScreen(
                         DashboardTopBar(
                             modifier = Modifier.padding(top = 16.dp),
                             username = state.username,
+                            profilePhotoUrl = state.profilePhotoUrl,
                             onNavigate = onNavigate
                         )
                     }

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "919061215755-nq8id0f6rl08ckfel3g32g8gkem6bm6v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.my.sendiko.fintrack",
+            "certificate_hash": "30cb0be1d6ea9ec0ec35fd11dc819a8df9c41dc0"
+          }
+        },
+        {
           "client_id": "919061215755-i0ekndgtm2f7rdo4cd5unubhbf9atlf0.apps.googleusercontent.com",
           "client_type": 3
         }

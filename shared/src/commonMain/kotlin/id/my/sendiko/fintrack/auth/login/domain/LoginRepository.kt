@@ -13,7 +13,12 @@ interface LoginRepository {
 
     suspend fun linkFirebaseAccount(idToken: String): Result<Unit, DataError.Remote>
 
-    suspend fun saveUser(userId: String, token: String, username: String)
+    suspend fun saveUser(
+        userId: String,
+        token: String,
+        username: String,
+        profilePhotoUrl: String? = null,
+    )
 
     suspend fun postFcmToken(
         token: String,

@@ -16,6 +16,10 @@ interface PreferenceRepository {
 
     fun getUsername(): Flow<String>
 
+    suspend fun setProfilePhotoUrl(url: String?)
+
+    fun getProfilePhotoUrl(): Flow<String?>
+
     suspend fun getLastSyncedAt(key: String): Long
 
     suspend fun setLastSyncedAt(key: String, timestamp: Long)

@@ -55,7 +55,8 @@ class LoginRepositoryImpl(
     override suspend fun saveUser(
         userId: String,
         token: String,
-        username: String
+        username: String,
+        profilePhotoUrl: String?,
     ) {
         val previousUserId = prefs.getUserId().first()
         if (previousUserId.isNotBlank() && previousUserId != userId) {
@@ -64,6 +65,7 @@ class LoginRepositoryImpl(
         prefs.setUserId(userId)
         prefs.setToken(token)
         prefs.setUsername(username)
+        prefs.setProfilePhotoUrl(profilePhotoUrl)
     }
 
     override suspend fun postFcmToken(

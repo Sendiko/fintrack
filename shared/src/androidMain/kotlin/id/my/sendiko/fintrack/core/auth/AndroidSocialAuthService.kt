@@ -2,6 +2,7 @@ package id.my.sendiko.fintrack.core.auth
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -9,13 +10,15 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import id.my.sendiko.fintrack.core.network.utils.Result
 import kotlinx.coroutines.tasks.await
 import java.lang.ref.WeakReference
+
+private const val TAG = "AndroidSocialAuth"
 
 object AndroidSocialAuthBridge {
     private var activityRef: WeakReference<Activity>? = null
@@ -49,14 +52,12 @@ class AndroidSocialAuthService(
 
         return try {
             val credentialManager = CredentialManager.create(activity)
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setServerClientId(webClientId)
-                .setFilterByAuthorizedAccounts(false)
-                .setAutoSelectEnabled(false)
-                .build()
+            val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(
+                serverClientId = webClientId,
+            ).build()
 
             val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
+                .addCredentialOption(signInWithGoogleOption)
                 .build()
 
             val response = credentialManager.getCredential(
@@ -65,7 +66,7 @@ class AndroidSocialAuthService(
             )
 
             val credential = response.credential
-            if (credential is CustomCredential &&
+            if ((credential is CustomCredential) &&
                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
             ) {
                 val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
@@ -86,19 +87,26 @@ class AndroidSocialAuthService(
             } else {
                 Result.Error(SocialAuthError.Failed("Unexpected Google credential type."))
             }
-        } catch (_: GetCredentialCancellationException) {
+        } catch (e: GetCredentialCancellationException) {
+            Log.w(TAG, "Google Sign-In cancelled: ${e.type} - ${e.errorMessage}", e)
             Result.Error(SocialAuthError.Cancelled)
-        } catch (_: NoCredentialException) {
+        } catch (e: NoCredentialException) {
+            Log.e(TAG, "NoCredentialException: ${e.type} - ${e.errorMessage}", e)
             Result.Error(
-                SocialAuthError.Failed("No Google account found on this device. Please add one in Settings.")
+                SocialAuthError.Failed(
+                    e.errorMessage?.toString()
+                        ?: "No Google credential available. Check your Google account and Firebase SHA-1 fingerprint.",
+                ),
             )
         } catch (e: GetCredentialException) {
+            Log.e(TAG, "GetCredentialException: ${e.type} - ${e.errorMessage}", e)
             Result.Error(
-                SocialAuthError.Failed(e.errorMessage?.toString() ?: "Google Sign-In failed.")
+                SocialAuthError.Failed(e.errorMessage?.toString() ?: "Google Sign-In failed."),
             )
         } catch (e: Exception) {
+            Log.e(TAG, "Google Sign-In failed: ${e.message}", e)
             Result.Error(
-                SocialAuthError.Failed(e.message ?: "Google Sign-In failed.")
+                SocialAuthError.Failed(e.message ?: "Google Sign-In failed."),
             )
         }
     }

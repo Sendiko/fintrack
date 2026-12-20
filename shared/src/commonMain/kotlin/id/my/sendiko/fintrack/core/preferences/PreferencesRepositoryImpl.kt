@@ -17,6 +17,7 @@ class PreferencesRepositoryImpl(
     private val tokenKey = stringPreferencesKey("token")
     private val userIdKey = stringPreferencesKey("user_id")
     private val usernameKey = stringPreferencesKey("user_name")
+    private val profilePhotoUrlKey = stringPreferencesKey("profile_photo_url")
     private val fcmTokenKey = stringPreferencesKey("fcm_token")
     private val budgetAlertEnabledKey = booleanPreferencesKey("budget_alert_enabled")
 
@@ -53,6 +54,22 @@ class PreferencesRepositoryImpl(
     override fun getUsername(): Flow<String> {
         return dataStore.data.map { prefs ->
             prefs[usernameKey] ?: ""
+        }
+    }
+
+    override suspend fun setProfilePhotoUrl(url: String?) {
+        dataStore.edit { prefs ->
+            if (url.isNullOrBlank()) {
+                prefs.remove(profilePhotoUrlKey)
+            } else {
+                prefs[profilePhotoUrlKey] = url
+            }
+        }
+    }
+
+    override fun getProfilePhotoUrl(): Flow<String?> {
+        return dataStore.data.map { prefs ->
+            prefs[profilePhotoUrlKey]?.takeIf { it.isNotBlank() }
         }
     }
 

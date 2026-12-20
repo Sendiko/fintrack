@@ -59,6 +59,7 @@ class DashboardViewModel(
         state.copy(
             userId = user.userId,
             username = user.name,
+            profilePhotoUrl = user.profilePhotoUrl,
             totalBalance = cached.wallets.sumOf { it.amount },
             wallets = cached.wallets,
             categories = cached.categories.map {
