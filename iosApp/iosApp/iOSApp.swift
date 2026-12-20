@@ -132,11 +132,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             DispatchQueue.main.async {
                 guard let self = self,
                       let presenter = Self.topViewController() else {
-                    completion(nil)
+                    _ = completion(nil)
                     return
                 }
                 self.pendingPhotoCallback?(nil)
-                self.pendingPhotoCallback = completion
+                self.pendingPhotoCallback = { photo in
+                    _ = completion(photo)
+                }
 
                 var config = PHPickerConfiguration()
                 config.filter = .images
